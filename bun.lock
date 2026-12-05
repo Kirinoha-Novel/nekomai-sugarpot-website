@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "nekomai-sugarpot-website",
+      "devDependencies": {
+        "wrangler": "^4.171.0",
+      },
     },
     "backend": {
       "name": "backend",
