@@ -12,8 +12,5 @@
     "build": "bun --filter frontend build",
     "deploy": "bun run build && bun run --cwd backend deploy",
     "preview": "bun run build && bun run --cwd backend preview"
-  },
-  "devDependencies": {
-    "wrangler": "^4.171.0"
   }
 }
