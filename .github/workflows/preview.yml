@@ -49,7 +49,11 @@ jobs:
           set -o pipefail
           output="$(bunx wrangler preview --name "$PREVIEW_NAME" --message "${{ github.event.pull_request.head.sha }}" --json)"
           echo "$output"
-          echo "preview_url=$(echo "$output" | jq -er '.preview.urls[0]')" >> "$GITHUB_OUTPUT"
+          # wrangler prints progress lines (e.g. asset upload) before the JSON even with --json,
+          # so drop everything before the first line starting with "{".
+          # Assign first so that a jq failure fails the step instead of commenting an empty URL.
+          url="$(echo "$output" | sed -n '/^{/,$p' | jq -er '.preview.urls[0]')"
+          echo "preview_url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment Preview URL on the PR
         env:
