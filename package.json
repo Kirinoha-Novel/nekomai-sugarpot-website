@@ -1,6 +1,7 @@
 {
   "name": "nekomai-sugarpot-website",
   "private": true,
+  "packageManager": "bun@1.4.4",
   "workspaces": [
     "frontend",
     "backend"
@@ -9,7 +10,7 @@
     "dev:frontend": "bun --filter frontend dev",
     "dev:backend": "bun --filter backend dev",
     "build": "bun --filter frontend build",
-    "deploy": "bun run build && bun --filter backend deploy"
+    "deploy": "bun run build && bun --filter backend deploy",
+    "preview": "bun run build && bun --filter backend preview"
   }
 }
-
