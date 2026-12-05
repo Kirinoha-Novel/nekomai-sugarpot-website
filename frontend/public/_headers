@@ -1,0 +1,4 @@
+# Pre-release: keep everything (including images, manifest, sitemap) out of search engines.
+# Remove this rule when the site is ready to be indexed (see NOINDEX_ALL in src/layouts/Layout.astro).
+/*
+  X-Robots-Tag: noindex

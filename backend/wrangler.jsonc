@@ -1,0 +1,52 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nekomai-sugarpot-website",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-05",
+  // Custom domain: DNS record and certificate are created by Cloudflare on deploy
+  // (kirinohanovel.com must be a zone in the same Cloudflare account)
+  "routes": [{ "pattern": "nekomai.kirinohanovel.com", "custom_domain": true }],
+  "assets": {
+    "directory": "../frontend/dist",
+    "binding": "ASSETS",
+    // Unknown paths get dist/404.html with status 404
+    "not_found_handling": "404-page",
+    // Only these paths go through the worker first; everything else is served
+    // directly from static assets. Variants like /teapot/ or /teapot.html are
+    // redirected to these by html_handling (auto-trailing-slash) first.
+    "run_worker_first": ["/teapot", "/404", "/500"],
+  },
+  // "compatibility_flags": [
+  //   "nodejs_compat"
+  // ],
+  // "vars": {
+  //   "MY_VAR": "my-variable"
+  // },
+  // "kv_namespaces": [
+  //   {
+  //     "binding": "MY_KV_NAMESPACE",
+  //     "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  //   }
+  // ],
+  // "r2_buckets": [
+  //   {
+  //     "binding": "MY_BUCKET",
+  //     "bucket_name": "my-bucket"
+  //   }
+  // ],
+  // "d1_databases": [
+  //   {
+  //     "binding": "MY_DB",
+  //     "database_name": "my-database",
+  //     "database_id": ""
+  //   }
+  // ],
+  // "ai": {
+  //   "binding": "AI"
+  // },
+  // "observability": {
+  //   "enabled": true,
+  //   "head_sampling_rate": 1
+  // }
+}
+

@@ -1,3 +1,6 @@
 # nix
 /.direnv
 
+
+# deps
+node_modules/
