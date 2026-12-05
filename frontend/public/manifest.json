@@ -1,0 +1,16 @@
+{
+  "name": "猫妹＊しゅが〜ぽっと",
+  "short_name": "猫妹＊しゅが〜ぽっと",
+  "description": "ノベルゲーム『猫妹＊しゅが〜ぽっと』ティザーサイト",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#ff7f50",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/icon-mask.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}
