@@ -16,6 +16,11 @@
     // redirected to these by html_handling (auto-trailing-slash) first.
     "run_worker_first": ["/teapot", "/404", "/500"],
   },
+  // Workers Previews (`wrangler preview`): per-branch preview deployments on workers.dev
+  // URL: <preview-name>-nekomai-sugarpot-website.<subdomain>.workers.dev (public, noindex)
+  // No bindings besides ASSETS, so the previews block stays empty.
+  "preview_urls": true,
+  "previews": {},
   // "compatibility_flags": [
   //   "nodejs_compat"
   // ],
