@@ -6,7 +6,6 @@
 
 - [ ] **NEWS の項目**: `frontend/src/lib/news.ts` の 6 件は Figma からの仮（日付 `202X.MM.DD`、リンク先 `example.com`）。本物のお知らせに差し替える（新しいものを上に足す）。
 - [ ] **MOVIE の動画**: `frontend/src/components/Movie.astro` はスクリーンの絵だけ。告知ムービーができたら、暗いスクリーンの上に動画を載せる。
-- [ ] **ファーストビューの背景**: キャラクターの後ろは仮の単色（`frontend/src/components/FirstView.astro` の `--window: #f5ebdd`）。喫茶店の絵ができたら差し替える。
 
 ## `<head>` まわり
 

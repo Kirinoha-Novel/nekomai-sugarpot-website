@@ -3,14 +3,16 @@
 // along the bottom. Her head may poke out of the frame; the rest of her stays
 // inside it. So the frame is drawn behind her, and again in front of her but
 // for her head. Back to front:
-//   frame      the whole frame, window painted
+//   backdrop   the cafe, blurred, behind the window
+//   frame      the whole frame
 //   character  the live model, covering everything above the bottom band,
 //              and her forehead, to pet her by (lib/petting.ts)
-//   frame      the same frame, see-through window, minus her head
+//   frame      the same frame, minus her head
 //   ribbon     on the middle of the bottom edge
 //   lace
 //   title      the logo (the page's heading), the tagline and the release date
 import { Image } from 'astro:assets';
+import background from '../assets/first-view/background.jpg';
 import logo from '../assets/first-view/logo.png';
 import release from '../assets/first-view/release.svg';
 import ribbon from '../assets/first-view/ribbon.png';
@@ -52,7 +54,11 @@ const measures = {
 
 <!-- data-cursor-off: the cursor's maid stays away from the big character (Cursor.astro) -->
 <header class="first-view" style={measures} data-cursor-off>
-  <PictureFrame filled />
+  <div class="backdrop">
+    <Image src={background} alt="" widths={[480, 900]} sizes="100vw" loading="eager" />
+  </div>
+
+  <PictureFrame />
 
   <div class="character">
     <div class="stage">
@@ -122,8 +128,10 @@ const measures = {
 
     --brown: #744533;
     --gold: #a0733d;
-    /* stand-in for the cafe behind her, until that picture is ready */
-    --window: #f5ebdd;
+    /* how much the cafe behind her is blurred (Figma: the backdrop is
+       blurred, so she stands out, but its counter and chairs still read);
+       with the screen, about 4px at 1440 */
+    --backdrop-blur: clamp(2px, 0.3vw, 6px);
 
     /* ---- stage, title and ribbon ----
        Measured on the first view, the container: cqw is its width and cqh
@@ -231,6 +239,25 @@ const measures = {
 
   .first-view > * {
     position: absolute;
+  }
+
+  /* ---------- backdrop ---------- */
+  /* The cafe covers the area above the band, upright on every screen, the
+     frame laid over it. Blurring fades a picture's edges into
+     transparency, so it is drawn larger than the area by twice the blur
+     on every side, and what spills over is cut off. */
+  .backdrop {
+    inset: 0 0 var(--band);
+    overflow: hidden;
+  }
+
+  .backdrop img {
+    position: absolute;
+    inset: calc(-2 * var(--backdrop-blur));
+    width: calc(100% + 4 * var(--backdrop-blur));
+    height: calc(100% + 4 * var(--backdrop-blur));
+    object-fit: cover;
+    filter: blur(var(--backdrop-blur));
   }
 
   /* ---------- character ---------- */

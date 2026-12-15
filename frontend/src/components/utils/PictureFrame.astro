@@ -2,26 +2,14 @@
 // The brown picture frame of the first view: the brown edge, the gold line
 // inside the window, and an ornament in each corner. It fills its parent and
 // takes its sizes from the parent's custom properties (see FirstView.astro).
-// The window is see-through unless `filled`.
+// The window is see-through: what is behind the frame shows in it.
 import corner from '../../assets/first-view/corner.svg';
 import Img from './Img.astro';
 
-type Props = {
-  /** paint the window (the frame drawn behind the character) */
-  filled?: boolean;
-};
-
-const { filled = false } = Astro.props;
 const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
 ---
 
 <div class="frame" aria-hidden="true">
-  {filled && (
-    <>
-      <div class="window tall"></div>
-      <div class="window wide"></div>
-    </>
-  )}
   <div class="line tall"></div>
   <div class="line wide"></div>
   <div class="edge"></div>
@@ -44,7 +32,9 @@ const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as cons
 
   /* ---------- window ---------- */
   /* The window is two overlapping rounded boxes, a tall one and a wide one,
-     which leave a step at each corner for the ornament. */
+     which leave a step at each corner for the ornament. Only their outline
+     is drawn (the gold line below); the rest of the frame covers what lies
+     outside them. */
   .tall {
     --top: var(--edge);
     --side: calc(var(--edge) + var(--step-x));
@@ -57,12 +47,6 @@ const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as cons
     --side: var(--edge);
     --bottom: calc(var(--band) + var(--step-y));
     --radius: var(--wide-radius);
-  }
-
-  .window {
-    inset: var(--top) var(--side) var(--bottom);
-    border-radius: var(--radius);
-    background: var(--window);
   }
 
   /* ---------- gold line ---------- */
