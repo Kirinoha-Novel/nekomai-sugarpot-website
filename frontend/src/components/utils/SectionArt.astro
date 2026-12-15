@@ -3,6 +3,11 @@
 // centred, 90% of the screen wide and at most 900px. Whatever goes in the
 // slot is laid over the picture (the news list, the video).
 //
+// The picture is a WebP rasterized from the Figma SVG (figma/README.md), not
+// the SVG itself: an SVG in an <img> decodes its embedded images on its own,
+// and browsers sometimes paint it before they are ready and never repaint
+// (the blackboard went missing from NEWS).
+//
 // The <section> holds the gap above the picture: the menu scrolls to its
 // top, so the gap shows as breathing room over the picture.
 
