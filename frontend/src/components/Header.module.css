@@ -4,8 +4,8 @@
    (the variant) and its 147px NEWS. */
 
 .header {
-  /* The button: the same size and place on every screen, 88px wide and 24px
-     from the top right; its drawing scaled down to it. */
+  /* The button: 88px wide and 24px from the top right, smaller on phones
+     (below); its drawing scaled down to it. */
   --button-width: 88px;
   --button-height: calc(var(--button-width) * 185 / 170);
   --button-inset: 24px;
@@ -43,6 +43,15 @@
 
   position: relative;
   z-index: var(--layer-menu);
+}
+
+/* phones: up to the design's mobile frame, "Mobile(~500)", so large phones
+   (430px or so) get it too */
+@media (width <= 500px) {
+  .header {
+    --button-width: 64px;
+    --button-inset: 16px;
+  }
 }
 
 /* no scrolling the page behind the open menu */
