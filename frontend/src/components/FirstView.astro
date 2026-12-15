@@ -312,10 +312,11 @@ const measures = {
   /* The still (scripts/still.sh) is the picture the model draws first, so it
      is laid exactly as the canvas draws it: covering the stage from its top
      left (coverCamera in lib/character.ts). The page is shown before the
-     model has drawn (Loader.astro); until then the canvas is clear and the
-     still shows, and her forehead cannot be petted. Once her first frame is
-     on screen (data-drawn) the still goes: the same pose, so she does not
-     seem to change. */
+     model has drawn (Loader.astro); until then the canvas is hidden, so
+     nothing it draws on the way shows, the still shows in its place, and her
+     forehead cannot be petted. Once her first frame is on screen
+     (data-drawn) the still goes: the same pose, so she does not seem to
+     change. */
   .stage :global(canvas),
   .still {
     position: absolute;
@@ -335,6 +336,7 @@ const measures = {
     visibility: hidden;
   }
 
+  .stage :global(canvas:not([data-drawn])),
   .stage :global(canvas:not([data-drawn]) + .forehead) {
     visibility: hidden;
   }

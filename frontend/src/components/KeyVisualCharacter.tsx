@@ -16,8 +16,12 @@ const draw = async (canvas: HTMLCanvasElement, forehead: HTMLElement, signal: Ab
     return;
   }
 
-  // keep the picture covering the canvas whatever its shape
-  const fit = new ResizeObserver(() => player.setCamera(coverCamera(canvas.clientWidth / canvas.clientHeight)));
+  // Keep the picture covering the canvas whatever its shape. Fitted at once
+  // too: created, she is framed whole, smaller, and the observer only reports
+  // a frame or so later, so that framing showed for a moment.
+  const cover = () => player.setCamera(coverCamera(canvas.clientWidth / canvas.clientHeight));
+  cover();
+  const fit = new ResizeObserver(cover);
   fit.observe(canvas);
 
   // still, as drawn, when the reader asks for less motion
