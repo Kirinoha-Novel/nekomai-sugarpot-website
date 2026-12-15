@@ -1,7 +1,12 @@
 // The catchlight character in the first view.
 import type { Camera, Player } from '@catchlight/player';
-// ?url: emitted with a content hash, so it can be cached for good
+// ?url: emitted with a content hash, so it can be cached for good. The top
+// page preloads both (layouts/Layout.astro), so they are on their way before
+// the script that draws her has even loaded.
+import WASM_URL from '@catchlight/player/wasm/catchlight_bg.wasm?url';
 import MODEL_URL from '../assets/models/nekomai.clm?url';
+
+export { MODEL_URL, WASM_URL };
 
 export const IDLE_CLIP = 'Idle';
 
@@ -46,15 +51,24 @@ export const coverCamera = (aspect: number): Camera => {
   };
 };
 
-/**
- * Draws her on `canvas`, its background left clear. The runtime (3.6MB of
- * wasm) and the model are only fetched now, so they never hold up the page.
- */
-export const createPlayer = async (canvas: HTMLCanvasElement, signal?: AbortSignal): Promise<Player> => {
-  const [{ Player }, wasm] = await Promise.all([import('@catchlight/player'), import('@catchlight/player/wasm')]);
-  await wasm.default();
+const loadRuntime = async (): Promise<typeof import('@catchlight/player/wasm')> => {
+  const runtime = await import('@catchlight/player/wasm');
+  await runtime.default({ module_or_path: WASM_URL });
+  return runtime;
+};
+
+const fetchModel = async (signal?: AbortSignal): Promise<ArrayBuffer> => {
   const response = await fetch(MODEL_URL, { signal });
   if (!response.ok) throw new Error(`the model could not be fetched: ${response.status}`);
-  const clm = await response.arrayBuffer();
+  return response.arrayBuffer();
+};
+
+/**
+ * Draws her on `canvas`, its background left clear. The runtime (3.6MB of
+ * wasm, 1.3MB compressed) and the model (2.4MB) are fetched side by side: one
+ * after the other, the model alone added seconds on a slow line.
+ */
+export const createPlayer = async (canvas: HTMLCanvasElement, signal?: AbortSignal): Promise<Player> => {
+  const [{ Player }, wasm, clm] = await Promise.all([import('@catchlight/player'), loadRuntime(), fetchModel(signal)]);
   return Player.create(wasm, canvas, clm, { background: 'transparent' });
 };
