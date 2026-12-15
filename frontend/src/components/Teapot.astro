@@ -1,0 +1,363 @@
+---
+// The 418 page's toy (pages/teapot.astro): a cat-faced teapot and a cup,
+// after HTCPCP (RFC 2324). Asked for coffee she shakes her head and
+// refuses; asked for tea she tips over and fills the cup, which then
+// steams. Her answer is shown in a bubble and read out.
+//
+// The script only moves her between states (data-state on the root); the
+// stylesheet draws each one:
+//   idle     upright
+//   refuse   shaking, eyes shut tight
+//   pour     tipped over the cup, tea running and rising
+// and, apart from her, data-full on the root while the cup is full and
+// steaming, which her refusing leaves as it is.
+//
+// Drawing coordinates are in the SVG's 320 by 200 viewBox. She tips about
+// --pivot; turned 25° her spout's tip (195, 85) lands at (222, 111), over
+// the cup, which is where the stream starts.
+---
+
+<div class="teapot" data-teapot data-state="idle">
+  <p class="bubble" aria-live="polite" data-bubble></p>
+
+  <svg class="scene" viewBox="0 0 320 200" aria-hidden="true">
+    <defs>
+      <!-- the cup's shape: its white, its outline, and what the tea is clipped to -->
+      <path id="teapot-cup" d="M205 145 L212 188 Q235 196 258 188 L265 145 Z"></path>
+      <clipPath id="teapot-cup-inside">
+        <use href="#teapot-cup"></use>
+      </clipPath>
+    </defs>
+
+    <!-- the cup, back to front: its white, the stream running to its bottom,
+         the tea rising over the stream, then its outline over both, so
+         nothing crosses the outline; the steam over it all -->
+    <g class="steam">
+      <path d="M224 132 q-6 -8 0 -16 q6 -8 0 -16"></path>
+      <path d="M240 128 q-6 -8 0 -16 q6 -8 0 -16"></path>
+    </g>
+    <path class="handle" d="M262 156 q20 2 14 18 q-4 10 -18 8"></path>
+    <use class="cup-white" href="#teapot-cup"></use>
+    <path class="stream" d="M222 112 Q229 128 234 188"></path>
+    <!-- clipped outside the rect, so the clip does not shrink with it -->
+    <g clip-path="url(#teapot-cup-inside)">
+      <rect class="tea" x="205" y="152" width="60" height="44"></rect>
+    </g>
+    <use class="cup-outline" href="#teapot-cup"></use>
+
+    <!-- her -->
+    <g class="pot">
+      <path class="handle" d="M45 96 C8 96 8 146 46 140"></path>
+      <path class="china" d="M155 104 Q180 104 192 82 L198 88 Q186 122 158 134 Z"></path>
+      <path class="ear" d="M58 88 L68 60 L84 76 Z"></path>
+      <path class="ear" d="M142 88 L132 60 L116 76 Z"></path>
+      <ellipse class="china" cx="100" cy="120" rx="60" ry="50"></ellipse>
+      <ellipse class="china" cx="100" cy="74" rx="30" ry="8"></ellipse>
+      <circle class="china" cx="100" cy="62" r="7"></circle>
+      <ellipse class="cheek" cx="72" cy="128" rx="8" ry="5"></ellipse>
+      <ellipse class="cheek" cx="128" cy="128" rx="8" ry="5"></ellipse>
+      <g class="face calm">
+        <circle cx="84" cy="114" r="5"></circle>
+        <circle cx="116" cy="114" r="5"></circle>
+        <path class="line" d="M92 126 q4 5 8 0 q4 5 8 0"></path>
+      </g>
+      <g class="face tight">
+        <path class="line" d="M78 108 l10 6 l-10 6"></path>
+        <path class="line" d="M122 108 l-10 6 l10 6"></path>
+        <path class="line" d="M90 130 q2.5 -4 5 0 q2.5 4 5 0 q2.5 -4 5 0 q2.5 4 5 0"></path>
+      </g>
+    </g>
+  </svg>
+
+  <div class="orders">
+    <button type="button" class="order" data-order="coffee">
+      コーヒーを淹れる
+    </button>
+    <button type="button" class="order" data-order="tea">
+      紅茶を淹れる
+    </button>
+  </div>
+</div>
+
+<script>
+  import { prefersReducedMotion } from '../lib/motion';
+  import { sleep } from '../lib/time';
+
+  type State = 'idle' | 'refuse' | 'pour';
+  type Order = 'coffee' | 'tea';
+
+  // how long she shakes, and pours; the stylesheet's animations fit these
+  const REFUSE_MS = 900;
+  const POUR_MS = 2200;
+  // long enough for the emptied cup to be drawn before she pours again
+  const EMPTY_MS = 50;
+
+  const REFUSAL = 'コーヒーはお断りです！';
+  const SERVING = 'どうぞ、紅茶です。';
+
+  /** Waits `ms`, or not at all when the reader asks for less motion. */
+  const wait = (ms: number): Promise<void> => sleep(prefersReducedMotion() ? 0 : ms);
+
+  const root = document.querySelector<HTMLElement>('[data-teapot]');
+  const bubble = root?.querySelector<HTMLElement>('[data-bubble]');
+
+  if (root && bubble) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-order]')];
+    const set = (state: State): void => {
+      root.dataset.state = state;
+    };
+
+    // one order at a time: the buttons wait while she is busy
+    const busy = (on: boolean): void => {
+      for (const button of buttons) button.disabled = on;
+    };
+
+    const serve = async (order: Order): Promise<void> => {
+      busy(true);
+      if (order === 'coffee') {
+        bubble.textContent = REFUSAL;
+        set('refuse');
+        await wait(REFUSE_MS);
+        set('idle');
+      } else {
+        bubble.textContent = '';
+        // empty the cup first, so it fills again from the bottom
+        root.removeAttribute('data-full');
+        await wait(EMPTY_MS);
+        set('pour');
+        await wait(POUR_MS);
+        root.setAttribute('data-full', '');
+        set('idle');
+        bubble.textContent = SERVING;
+      }
+      busy(false);
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const order = button.dataset.order;
+        if (order === 'coffee' || order === 'tea') void serve(order);
+      });
+    }
+  }
+</script>
+
+<style>
+  .teapot {
+    --tea: #c8742c;
+    --pivot: 150px 160px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* ---- her answer ---- */
+
+  .bubble {
+    min-height: calc(var(--line-height-body) + 2 * var(--space-1));
+    max-width: 28rem;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--space-2);
+    background: #fff;
+    color: var(--ink);
+    visibility: hidden;
+  }
+
+  .bubble:not(:empty) {
+    visibility: visible;
+  }
+
+  /* ---- the drawing ---- */
+
+  .scene {
+    width: min(320px, 80vw);
+    height: auto;
+    overflow: visible;
+  }
+
+  .china,
+  .cup-outline,
+  .ear,
+  .handle,
+  .line,
+  .stream,
+  .steam path {
+    stroke: var(--ink);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .china,
+  .cup-white {
+    fill: #fff;
+  }
+
+  .handle,
+  .cup-outline,
+  .line,
+  .stream,
+  .steam path {
+    fill: none;
+  }
+
+  .pot .handle {
+    stroke-width: 8;
+  }
+
+  .ear {
+    fill: var(--orange);
+  }
+
+  .cheek {
+    fill: #ffb3a7;
+  }
+
+  .face circle {
+    fill: var(--ink);
+  }
+
+  .line {
+    stroke-width: 3;
+  }
+
+  .tight {
+    display: none;
+  }
+
+  [data-state='refuse'] .calm {
+    display: none;
+  }
+
+  [data-state='refuse'] .tight {
+    display: inline;
+  }
+
+  /* her tipping, about the bottom right of her body */
+  .pot {
+    transform-box: view-box;
+    transform-origin: var(--pivot);
+    transition: rotate 0.5s ease;
+  }
+
+  [data-state='pour'] .pot {
+    rotate: 25deg;
+  }
+
+  /* shaking her head, about the middle of her base */
+  [data-state='refuse'] .pot {
+    transform-origin: 100px 170px;
+    animation: shake 0.15s ease-in-out 6;
+  }
+
+  /* the tea: runs while she is tipped, rises in the cup meanwhile */
+  .stream {
+    stroke: var(--tea);
+    stroke-width: 6;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  [data-state='pour'] .stream {
+    opacity: 1;
+    transition: opacity 0.1s 0.5s;
+  }
+
+  .tea {
+    fill: var(--tea);
+    transform-box: fill-box;
+    transform-origin: bottom;
+    scale: 1 0;
+  }
+
+  [data-state='pour'] .tea {
+    scale: 1 1;
+    transition: scale 1.6s linear 0.6s;
+  }
+
+  [data-full] .tea {
+    scale: 1 1;
+  }
+
+  /* steam while it is full */
+  .steam {
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  [data-full] .steam {
+    opacity: 1;
+  }
+
+  [data-full] .steam path {
+    animation: rise 1.6s ease-in-out infinite alternate;
+  }
+
+  [data-full] .steam path:nth-child(2) {
+    animation-delay: 0.4s;
+  }
+
+  /* ---- the orders ---- */
+
+  .orders {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  /* outlined, so the filled "トップへ戻る" stays the main button */
+  .order {
+    padding: var(--space-1) var(--space-3);
+    border: 3px solid var(--orange);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--orange);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+
+  .order:hover:not(:disabled) {
+    background: var(--orange);
+    color: var(--on-orange);
+  }
+
+  .order:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .order:focus-visible {
+    outline-color: var(--orange);
+  }
+
+  @keyframes shake {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+
+    25% {
+      rotate: -8deg;
+    }
+
+    75% {
+      rotate: 8deg;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 0;
+    }
+
+    to {
+      translate: 0 -6px;
+    }
+  }
+</style>

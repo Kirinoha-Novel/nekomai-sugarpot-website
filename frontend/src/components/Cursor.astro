@@ -1,0 +1,211 @@
+---
+// Cursor decoration (Figma: the CustomCursor of the code layer 444:144).
+//
+// Deviates from Figma at the user's request: Figma pins the chibi maid on the
+// pointer itself, which hides what is under it. Here the OS cursor stays (so
+// the click point is exact) and the maid trails it with some inertia (a
+// spring that does not sway), below and to the right; near the edges of the
+// screen she is simply cut off.
+//
+// Over something clickable she tilts (Figma's rotate(-15deg), without its
+// scale(1.08)), leaning towards the pointer, and comes a little closer.
+// Pressing squashes her a little.
+//
+// She keeps out of anything marked data-cursor-off (the loading screen, and
+// the first view, where the big character is): she fades out there, still
+// following unseen, and fades back in beside the pointer once it leaves.
+//
+// Mouse only: hidden on touch screens, and it follows without the spring when
+// the reader asks for less motion.
+import Maid from './utils/Maid.astro';
+---
+
+<div class="cursor" aria-hidden="true" data-cursor>
+  <div class="maid">
+    <Maid />
+  </div>
+</div>
+
+<style>
+  .cursor {
+    /* set every frame by the script below, in px and deg */
+    --maid-x: 0;
+    --maid-y: 0;
+    --lean: 0;
+
+    display: none;
+    position: fixed;
+    z-index: var(--layer-cursor);
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cursor {
+      display: block;
+    }
+  }
+
+  .cursor[data-visible]:not([data-off]) {
+    opacity: 1;
+  }
+
+  /* ---- the maid ---- */
+  .maid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    translate: calc(var(--maid-x) * 1px) calc(var(--maid-y) * 1px);
+    /* leans into the way she is moving, pivoting on her feet */
+    rotate: calc(var(--lean) * 1deg);
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 4px 4px rgb(165 33 0 / 0.25));
+  }
+
+  .maid img {
+    width: 94px;
+    user-select: none;
+    transition:
+      rotate 0.2s ease-out,
+      scale 0.2s ease-out;
+  }
+
+  /* Figma: rotate(-15deg) (its scale(1.08) left out): she leans towards the
+     pointer */
+  [data-hover] .maid img {
+    rotate: -15deg;
+  }
+
+  [data-pressed] .maid img {
+    scale: 1.12 0.9;
+  }
+</style>
+
+<script>
+  import { clamp } from '../lib/math';
+  import { prefersReducedMotion } from '../lib/motion';
+  import { atRest, frameStep, stepSpring, type SpringState } from '../lib/spring';
+
+  type Vec = { x: number; y: number };
+
+  // Gap between the pointer and the maid's top left corner, in px
+  const GAP: Vec = { x: 18, y: 22 };
+  // ...and over something clickable: a little closer
+  const GAP_HOVER: Vec = { x: 12, y: 16 };
+  // How fast she follows (rad/s): settles in about half a second, no overshoot
+  const SPRING_FREQUENCY = 10;
+  // Lean per px/s of sideways speed, and the most she leans (deg)
+  const LEAN_PER_SPEED = 1 / 80;
+  const LEAN_MAX = 14;
+
+  // Clickable is whatever shows the pointing hand: links, and the controls
+  // the site styles with cursor: pointer.
+  const isClickable = (target: EventTarget | null): boolean =>
+    target instanceof Element && getComputedStyle(target).cursor === 'pointer';
+
+  const root = document.querySelector<HTMLElement>('[data-cursor]');
+
+  // The element is only displayed for a mouse (see the stylesheet); touch
+  // and pen pointers are ignored here.
+  if (root) {
+    const setNumber = (name: string, value: number): void => root.style.setProperty(name, String(value));
+
+    const pointer: Vec = { x: 0, y: 0 };
+    let x: SpringState = { position: 0, velocity: 0 };
+    let y: SpringState = { position: 0, velocity: 0 };
+    let hover = false;
+    let frame = 0;
+    let last = 0;
+
+    /** Where the maid's top left corner should go: right of and below the pointer. */
+    const target = (): Vec => {
+      const gap = hover ? GAP_HOVER : GAP;
+      return { x: pointer.x + gap.x, y: pointer.y + gap.y };
+    };
+
+    const render = (): void => {
+      setNumber('--maid-x', x.position);
+      setNumber('--maid-y', y.position);
+      setNumber('--lean', clamp(x.velocity * LEAN_PER_SPEED, -LEAN_MAX, LEAN_MAX));
+    };
+
+    const tick = (now: number): void => {
+      const dt = frameStep(last, now);
+      last = now;
+      const goal = target();
+      x = stepSpring(SPRING_FREQUENCY, x, goal.x, dt);
+      y = stepSpring(SPRING_FREQUENCY, y, goal.y, dt);
+      render();
+      frame = atRest(x, goal.x) && atRest(y, goal.y) ? 0 : requestAnimationFrame(tick);
+    };
+
+    /** Put the maid straight in her place, without the spring. */
+    const snap = (): void => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      const goal = target();
+      x = { position: goal.x, velocity: 0 };
+      y = { position: goal.y, velocity: 0 };
+      render();
+    };
+
+    /** Send the maid after the pointer (at once when less motion is asked for). */
+    const follow = (): void => {
+      if (prefersReducedMotion()) snap();
+      else if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const hide = (): void => {
+      root.removeAttribute('data-visible');
+      root.removeAttribute('data-pressed');
+    };
+
+    /** Take on what is under the pointer: clickable, or a place she keeps out of. */
+    const enter = (under: EventTarget | null): void => {
+      hover = isClickable(under);
+      root.toggleAttribute('data-hover', hover);
+      root.toggleAttribute('data-off', under instanceof Element && under.closest('[data-cursor-off]') !== null);
+    };
+
+    document.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse') return;
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        // first move after coming in: appear in place rather than fly in.
+        // What is under the pointer is read here too: on a fresh page the
+        // browser may send its pointerover before this script listens, and
+        // none comes again until the pointer leaves that element (the
+        // loading screen, say).
+        if (!root.hasAttribute('data-visible')) {
+          enter(event.target);
+          snap();
+          root.setAttribute('data-visible', '');
+        }
+        follow();
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('pointerover', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      enter(event.target);
+      follow();
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') root.setAttribute('data-pressed', '');
+    });
+    addEventListener('pointerup', () => root.removeAttribute('data-pressed'));
+
+    // out of the window, or the window loses focus: hidden until the next move
+    document.documentElement.addEventListener('pointerleave', hide);
+    addEventListener('blur', hide);
+  }
+</script>

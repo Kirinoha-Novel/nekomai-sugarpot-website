@@ -1,0 +1,74 @@
+import { useEffect, useRef, type FC } from 'react';
+import { coverCamera, createPlayer } from '../lib/character';
+import { settleCharacter } from '../lib/loading';
+import { prefersReducedMotion } from '../lib/motion';
+import { animate } from '../lib/petting';
+import { nextFrame } from '../lib/time';
+
+/**
+ * Starts her on `canvas`, to be petted over `forehead`, until `signal`
+ * aborts: everything set up here is torn down then. Resolves once her first
+ * frame is on screen.
+ */
+const draw = async (canvas: HTMLCanvasElement, forehead: HTMLElement, signal: AbortSignal): Promise<void> => {
+  const player = await createPlayer(canvas, signal);
+  if (signal.aborted) {
+    player.dispose();
+    return;
+  }
+
+  // keep the picture covering the canvas whatever its shape
+  const fit = new ResizeObserver(() => player.setCamera(coverCamera(canvas.clientWidth / canvas.clientHeight)));
+  fit.observe(canvas);
+
+  // still, as drawn, when the reader asks for less motion
+  const stopMotion = prefersReducedMotion() ? () => {} : animate(player, forehead);
+
+  // stop drawing while she is off screen
+  const visibility = new IntersectionObserver(([entry]) => {
+    if (entry?.isIntersecting) player.resume();
+    else player.pause();
+  });
+  visibility.observe(canvas);
+
+  signal.addEventListener('abort', () => {
+    stopMotion();
+    fit.disconnect();
+    visibility.disconnect();
+    player.dispose();
+  });
+
+  // her first frame is on screen two frames after she starts
+  await nextFrame();
+  await nextFrame();
+};
+
+/**
+ * The catchlight character, drawn to cover the whole canvas, and where she can
+ * be petted, which the page lays over her forehead.
+ */
+export const KeyVisualCharacter: FC = () => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const foreheadRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const forehead = foreheadRef.current;
+    if (!canvas || !forehead) return;
+    const abort = new AbortController();
+    draw(canvas, forehead, abort.signal)
+      .catch((error: unknown) => {
+        if (!abort.signal.aborted) console.warn('catchlight: the character could not be drawn', error);
+      })
+      .finally(settleCharacter);
+    return () => abort.abort();
+  }, []);
+
+  // decorative: the page's heading carries the content; sized and placed by the page
+  return (
+    <>
+      <canvas ref={canvasRef} aria-hidden="true" />
+      <div ref={foreheadRef} className="forehead" aria-hidden="true" />
+    </>
+  );
+};

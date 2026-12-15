@@ -1,43 +1,64 @@
-# Astro Starter Kit: Minimal
+# frontend
 
-```sh
-bun create astro@latest -- --template minimal
-```
+『猫妹＊しゅが〜ぽっと』ティザーサイトの Astro プロジェクト。ビルド結果（`dist/`）は `../backend` の Worker が静的アセットとして配信します。
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## コマンド
 
-## 🚀 Project Structure
+| コマンド                       | 内容                                                                             |
+| :----------------------------- | :------------------------------------------------------------------------------- |
+| `bun install`                  | 依存のインストール                                                               |
+| `astro dev --background`       | dev サーバーを裏で起動（`localhost:4321`、`astro dev stop` / `status` / `logs`） |
+| `bun run build`                | `dist/` にビルド                                                                 |
+| `bun run test`                 | 型チェック（`astro check`）                                                      |
+| `bun run lint` / `bun run fmt` | oxlint / oxfmt（リポジトリのルートで実行、backend も対象）                       |
 
-Inside of your Astro project, you'll see the following folders and files:
+## 構成
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+src/
+├── pages/          index（トップ）、404 / 500 / teapot（エラーページ）、robots.txt と manifest.json の生成
+├── layouts/        Layout（<head> 一式）、ErrorLayout（エラーページ共通）
+├── components/     ページの各部分（Header / FirstView / News / Movie / Footer / Cursor / Loader / Teapot）
+│   └── utils/      それらの部品（額縁、レース、セクションの絵、メイドの画像）
+├── lib/
+│   ├── site.ts     サイト名（と別名）・説明・キャッチコピー・テーマ色・著作権表示の年・サークルと X のリンク・セクションの id
+│   ├── news.ts     NEWS の項目
+│   ├── character.ts  catchlight のキャラクター（モデルの読み込みと画角）
+│   ├── petting.ts  キャラクターの待機モーションとなでる動き
+│   ├── loading.ts  キャラクターの描画完了をローディング画面に知らせる
+│   ├── scroll.ts   時間を指定したスクロール（メニュー用）
+│   ├── spring.ts   減衰ばね（カーソルのメイド、なでる動き）
+│   ├── math.ts / time.ts  clamp / sleep
+│   └── motion.ts   「視差効果を減らす」設定の判定
+├── styles/global.css  色・文字サイズ・行の高さ・余白のスケール、重なり順、壁紙
+└── assets/         画像とモデル（素材の出どころは ../figma/README.md）
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+- サイト名・URL・テーマ色などは `src/lib/site.ts` だけを書き換えます。`manifest.json`、`<head>`、CSS の `--orange` もここから作られます。
+- 文字サイズ・行の高さ・余白は `global.css` のスケール（rem）から選びます。
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## キャラクターの頭の範囲
 
-Any static assets, like images, can be placed in the `public/` directory.
+ファーストビューでは、キャラクターの頭だけが額縁の手前に出ます。その範囲は `src/assets/models/nekomai.head.png`（頭のところだけ透明なマスク画像）に前もって保存してあります。モデル（`nekomai.clm`）を差し替えたら、dev サーバーを起動した状態で `nix develop` の中から作り直してください（数分かかります）。
 
-## 🧞 Commands
+```sh
+astro dev --background
+./scripts/head-mask.sh
+```
 
-All commands are run from the root of the project, from a terminal:
+## アイコン
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun install`             | Installs dependencies                            |
-| `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
-| `bun preview`         | Preview your build locally, before deploying     |
-| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun astro -- --help` | Get help using the Astro CLI                     |
+`public/` のアイコンは `src/assets/icon-source.png`（1410×1410）から作ります。
 
-## 👀 Want to learn more?
+```sh
+# apple-touch-icon.png 180 / icon-192.png 192 / icon-512.png 512 / icon-mask.png 512
+ffmpeg -i src/assets/icon-source.png -vf "scale=<N>:<N>:flags=lanczos" public/<file>.png
+# favicon.ico は 32×32 の PNG を ICO に包んだもの
+# 最後に PNG を圧縮する
+nix shell nixpkgs#pngquant nixpkgs#oxipng -c sh -c \
+  'pngquant --quality=80-95 --strip --force --ext .png public/*.png && oxipng -o max --strip safe public/*.png'
+```
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## 外部素材のクレジット
+
+- フッターのティーポット（`src/assets/footer/teapot.svg`、`/teapot` へのリンク）: "Teapot" by [Lorc](https://game-icons.net/1x1/lorc/teapot.html)（game-icons.net）、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。`viewBox` を絵の範囲に切り詰めた以外は手を加えていません。

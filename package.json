@@ -11,6 +11,14 @@
     "dev:backend": "bun --filter backend dev",
     "build": "bun --filter frontend build",
     "deploy": "bun run build && bun run --cwd backend deploy",
-    "preview": "bun run build && bun run --cwd backend preview"
+    "preview": "bun run build && bun run --cwd backend preview",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0"
   }
 }

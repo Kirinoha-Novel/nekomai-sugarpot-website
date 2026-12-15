@@ -1,0 +1,125 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* pictures are blocks (no gap under them for the text's descenders), and an
+   <img> sized by width only keeps its own shape */
+img,
+svg,
+canvas {
+  display: block;
+}
+
+img {
+  height: auto;
+}
+
+:root {
+  /* --orange, the menu's and the footer's, is THEME_COLOR in lib/site.ts,
+     set on <html> by Layout.astro. Text and marks on it: */
+  --on-orange: #fff;
+  /* the lace (Lace.astro), at the foot of the first view and the top of the
+     footer; whole pixels, so its holes stay crisp */
+  --lace-height: round(clamp(36px, 5.5vw, 76px), 1px);
+  /* the footer's band under its lace (Footer.astro), the same on every
+     screen; the error pages leave room for it (ErrorLayout.astro) */
+  --footer-band-height: 204px;
+  /* text and lines on white: the error pages' words, the teapot's outline */
+  --ink: #6b4a3a;
+
+  /* ---- stacking ----
+     What covers what, across components: the menu (Header.module.css)
+     over the page, the loading screen (Loader.astro) over the menu, and the
+     cursor's maid (Cursor.astro) over everything. */
+  --layer-menu: 100;
+  --layer-loader: 1000;
+  --layer-cursor: 2147483647;
+
+  /* Base text size: 16px (the browser's default, so a reader's own setting
+     still counts), 14px on phones. Every other size below is in rem. */
+  font-size: 100%;
+
+  /* ---- type scale ----
+     A harmonic series (https://standard.shiftbrain.com/blog/music-math-typography):
+     --font-size-n = 8 × base / n, i.e. 128px / n at a 16px base. Steps are
+     close together near the body size and far apart at display sizes, and
+     full-width (CJK) text lines up across them: n characters of
+     --font-size-n are always 8rem wide. Use only these sizes. */
+  --font-size-1: 8rem; /* 128px */
+  --font-size-2: 4rem; /* 64px */
+  --font-size-3: calc(8rem / 3); /* 42.667px */
+  --font-size-4: 2rem; /* 32px */
+  --font-size-5: calc(8rem / 5); /* 25.6px */
+  --font-size-6: calc(8rem / 6); /* 21.333px */
+  --font-size-7: calc(8rem / 7); /* 18.286px */
+  --font-size-8: 1rem; /* 16px, body */
+  --font-size-9: calc(8rem / 9); /* 14.222px */
+  --font-size-10: calc(8rem / 10); /* 12.8px */
+
+  /* ---- line heights ----
+     Every line height is a whole number of 4px units, so text sits on a
+     4px grid whatever its size. The body's (28px, 1.75) is the rhythm. */
+  --line-unit: 0.25rem;
+  --line-height-body: calc(7 * var(--line-unit)); /* 28px */
+
+  /* ---- spacing ----
+     8px times the Fibonacci numbers 1, 2, 3, 5, 8, 13: even at the small
+     end, widening towards the golden ratio at the large end. */
+  --space-unit: 0.5rem;
+  --space-1: var(--space-unit); /* 8px */
+  --space-2: calc(2 * var(--space-unit)); /* 16px */
+  --space-3: calc(3 * var(--space-unit)); /* 24px */
+  --space-4: calc(5 * var(--space-unit)); /* 40px */
+  --space-5: calc(8 * var(--space-unit)); /* 64px */
+  --space-6: calc(13 * var(--space-unit)); /* 104px */
+}
+
+@media (width < 400px) {
+  :root {
+    font-size: 87.5%;
+  }
+}
+
+/* Zen Maru Gothic is loaded in 700 and 900 only (Layout.astro) */
+body {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: var(--font-size-8);
+  line-height: var(--line-height-body);
+}
+
+/* the keyboard focus ring, in the colour of the text; components set only
+   its offset and shape */
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* cat faces and paw prints repeated on white: behind the top page's NEWS
+   and MOVIE (index.astro), and the error pages (ErrorLayout.astro) */
+.wallpaper {
+  background: #fff url('../assets/wallpaper.svg') 0 0 / min(41.6%, 512px) auto;
+}
+
+/* hidden from view but still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* honor the OS setting to cut down on motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

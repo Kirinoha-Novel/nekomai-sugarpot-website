@@ -1,0 +1,209 @@
+---
+// Footer: an orange band across the whole width, the first view's lace
+// hanging upside down from its top edge. Under it, centred, two rows:
+//   logo | name 🫖                                 one link, to the circle's site,
+//                                                  and a small teapot, to /teapot
+//   X GitHub  © 2026 name  All rights reserved.
+// The teapot is an easter egg for the curious: a faint outline beside the
+// name, leading to the 418 page. Every other link opens in a
+// new tab. Under the lace the band is a fixed
+// --footer-band-height (global.css) on every screen; phones only get the
+// smaller sizes.
+import { siGithub, siX, type SimpleIcon } from 'simple-icons';
+// the circle's logo in white, from Figma (346:3540)
+import brandLogo from '../assets/footer/brand-logo.png';
+// "Teapot" by Lorc (game-icons.net), CC BY 3.0: credited in the file
+import TeapotIcon from '../assets/footer/teapot.svg';
+import { CIRCLE, COPYRIGHT_YEAR, X_ACCOUNT } from '../lib/site';
+import Img from './utils/Img.astro';
+import Lace from './utils/Lace.astro';
+
+type Social = {
+  /** read out instead of the icon */
+  label: string;
+  href: string;
+  icon: SimpleIcon;
+};
+
+const SOCIALS: Social[] = [
+  { label: 'X（旧Twitter）公式アカウント', href: X_ACCOUNT.url, icon: siX },
+  { label: 'GitHub', href: CIRCLE.github, icon: siGithub },
+];
+---
+
+<footer class="footer">
+  <Lace flipped />
+
+  <div class="body">
+    <div class="brand-row">
+      <a class="brand" href={CIRCLE.url} target="_blank" rel="noopener">
+        <Img src={brandLogo} alt="" />
+        <span class="name">{CIRCLE.name}</span>
+      </a>
+      <a class="teapot" href="/teapot" title="418 I'm a teapot">
+        <TeapotIcon aria-hidden="true" />
+        <span class="visually-hidden">418 I'm a teapot</span>
+      </a>
+    </div>
+
+    <div class="row">
+      <ul class="socials">
+        {SOCIALS.map(({ label, href, icon }) => (
+          <li>
+            <a href={href} target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={icon.path} />
+              </svg>
+              <span class="visually-hidden">{label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <small class="copyright">
+        &copy;&nbsp;{COPYRIGHT_YEAR}&nbsp;{CIRCLE.name}&ensp;All&nbsp;rights&nbsp;reserved.
+      </small>
+    </div>
+  </div>
+</footer>
+
+<style>
+  /* Spacing and text come from global.css's scales, in rem, so on phones
+     they shrink with the base size; only the logo needs its own size there. */
+  .footer {
+    --logo-width: 128px;
+    /* round the bar between the logo and the name */
+    --brand-gap: var(--space-3);
+    /* the icons: X, GitHub, and the teapot */
+    --icon-size: 2rem;
+    /* round the teapot, as round the other icons */
+    --teapot-padding: var(--space-1);
+
+    background: var(--orange);
+    color: var(--on-orange);
+  }
+
+  /* phones: small enough, and close enough together, for logo | name and
+     the teapot to stay on one line at 320px */
+  @media (width < 400px) {
+    .footer {
+      --logo-width: 80px;
+      --brand-gap: var(--space-2);
+      --teapot-padding: 0px;
+    }
+  }
+
+  /* under the lace, the two rows centred in a fixed height */
+  .body {
+    height: var(--footer-band-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+  }
+
+  a:hover {
+    opacity: 0.75;
+  }
+
+  a:focus-visible {
+    border-radius: 8px;
+  }
+
+  /* ---------- logo | name ---------- */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--brand-gap);
+  }
+
+  .brand img {
+    width: var(--logo-width);
+  }
+
+  /* The teapot beside the name, centred on its line like the logo. It is
+     wide and low, so it is as tall as the other icons are square (its
+     viewBox is cropped to the drawing), and wider. Pointed at, it fades
+     like every link and tips to pour (its spout is on the right). */
+  /* As wide as what is in it: on phones that is wider than the band's
+     padding leaves, and it spills into the padding evenly on both sides
+     rather than squeezing the teapot out. */
+  .brand-row {
+    display: flex;
+    align-items: center;
+    width: max-content;
+  }
+
+  .teapot {
+    display: grid;
+    padding: var(--teapot-padding);
+  }
+
+  .teapot svg {
+    width: auto;
+    height: var(--icon-size);
+    transition: rotate 0.3s ease;
+  }
+
+  .teapot:is(:hover, :focus-visible) svg {
+    rotate: 25deg;
+  }
+
+  /* the bar is the name's left border, as tall as its line (48px, on the
+     4px grid: about twice the text) */
+  .name {
+    padding-inline-start: var(--brand-gap);
+    border-inline-start: 2px solid;
+    font-size: var(--font-size-5);
+    line-height: calc(12 * var(--line-unit));
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  /* ---------- icons and copyright ---------- */
+  /* where too narrow, the copyright goes under the icons */
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+
+  .socials {
+    display: flex;
+    list-style: none;
+  }
+
+  /* the icon with --space-1 round it, and never under 44px square to tap */
+  .socials a {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: var(--space-1);
+  }
+
+  .socials svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    fill: currentColor;
+  }
+
+  /* The only place it may break is the en space before "All rights
+     reserved.": every other space is a no-break one, and keep-all stops
+     breaks between the kana. */
+  .copyright {
+    font-size: var(--font-size-7);
+    letter-spacing: 0.04em;
+    text-align: center;
+    word-break: keep-all;
+  }
+</style>

@@ -1,7 +1,27 @@
 ---
-import Layout from '../layouts/Layout.astro'
+import { Header } from '../components/Header.tsx';
+import FirstView from '../components/FirstView.astro';
+import News from '../components/News.astro';
+import Movie from '../components/Movie.astro';
+import Footer from '../components/Footer.astro';
+import Layout from '../layouts/Layout.astro';
+import Loader from '../components/Loader.astro';
 ---
 
 <Layout>
-	<h1>猫妹＊しゅが〜ぽっと</h1>
+  <Loader />
+  <Header client:load />
+  <FirstView />
+  <main class="wallpaper">
+    <News />
+    <Movie />
+  </main>
+  <Footer />
 </Layout>
+
+<style>
+  /* each section keeps the gap above itself; the last gap is here */
+  main {
+    padding-bottom: var(--space-6);
+  }
+</style>

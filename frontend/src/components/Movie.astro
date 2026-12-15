@@ -1,0 +1,10 @@
+---
+// MOVIE section: the curtains, screen, film strip and MOVIE sign
+// (figma/assets/sections/movie-desktop.svg). The video goes on the dark
+// screen.
+import movie from '../assets/sections/movie.svg';
+import { SECTIONS } from '../lib/site';
+import SectionArt from './utils/SectionArt.astro';
+---
+
+<SectionArt {...SECTIONS.movie} picture={movie} />

@@ -4,3 +4,6 @@
 
 # deps
 node_modules/
+
+# Figma exports (raw dumps and work files; kept locally only)
+/figma/

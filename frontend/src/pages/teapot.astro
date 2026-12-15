@@ -1,14 +1,11 @@
 ---
 // Served by backend with "418 I'm a teapot" (see backend/src/index.ts).
-// RFC 2324 (HTCPCP/1.0) / RFC 7168
-import Layout from '../layouts/Layout.astro'
+// RFC 2324 (HTCPCP/1.0) / RFC 7168. A teapot to play with: ask her for
+// coffee or for tea (components/Teapot.astro).
+import Teapot from '../components/Teapot.astro';
+import ErrorLayout from '../layouts/ErrorLayout.astro';
 ---
 
-<Layout title="418. I'm a teapot." description="I'm a teapot." noindex>
-	<p><b>418.</b> I'm a teapot.</p>
-	<p>
-		The requested entity body is short and stout.<br />
-		Tip me over and pour me out.
-	</p>
-	<p>わたしはティーポットにゃ。コーヒーは淹れられないにゃ。</p>
-</Layout>
+<ErrorLayout status={418} reason="I'm a teapot" message="私はティーポットなので、コーヒーは淹れられません。">
+  <Teapot />
+</ErrorLayout>

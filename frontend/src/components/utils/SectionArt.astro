@@ -1,0 +1,47 @@
+---
+// A main-page section drawn as one picture (its frame, sign and ornaments),
+// centred, 90% of the screen wide and at most 900px. Whatever goes in the
+// slot is laid over the picture (the news list, the video).
+//
+// The <section> holds the gap above the picture: the menu scrolls to its
+// top, so the gap shows as breathing room over the picture.
+
+import type { Section } from '../../lib/site';
+import Img from './Img.astro';
+
+// id: the anchor the menu links to. heading: read out only, as the visible
+// heading is part of the picture.
+type Props = {
+  picture: ImageMetadata;
+} & Section;
+
+const { id, heading, picture } = Astro.props;
+const headingId = `${id}-heading`;
+---
+
+<section id={id} aria-labelledby={headingId}>
+  <h2 id={headingId} class="visually-hidden">
+    {heading}
+  </h2>
+  <div class="picture">
+    <Img src={picture} alt="" loading="lazy" decoding="async" />
+    <slot />
+  </div>
+</section>
+
+<style>
+  section {
+    padding-top: var(--space-6);
+  }
+
+  .picture {
+    position: relative;
+    width: 90%;
+    max-width: 900px;
+    margin-inline: auto;
+  }
+
+  img {
+    width: 100%;
+  }
+</style>

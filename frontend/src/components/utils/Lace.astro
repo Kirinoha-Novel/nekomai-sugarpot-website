@@ -1,0 +1,28 @@
+---
+// A strip of lace repeated sideways, as wide as its parent and
+// --lace-height tall (global.css), the same wherever it is used. `flipped`
+// turns it upside down, to hang from an edge above it. Any other attribute
+// goes through to the strip, including the caller's class and scope
+// attribute, so the caller's scoped styles can place it.
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'> & {
+  flipped?: boolean;
+};
+
+const { flipped = false, class: className, ...attributes } = Astro.props;
+---
+
+<div class:list={['lace', { flipped }, className]} aria-hidden="true" {...attributes}></div>
+
+<style>
+  .lace {
+    width: 100%;
+    height: var(--lace-height);
+    background: url('../../assets/lace.svg') left bottom / auto 100% repeat-x;
+  }
+
+  .flipped {
+    scale: 1 -1;
+  }
+</style>
