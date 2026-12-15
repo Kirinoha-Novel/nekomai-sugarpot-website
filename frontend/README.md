@@ -46,6 +46,15 @@ astro dev --background
 ./scripts/head-mask.sh
 ```
 
+## キャラクターの静止画
+
+ライブのキャラクターは描けるまでに数秒かかることがあるので、それまでは最初のフレームと同じ静止画（`src/assets/models/nekomai.still.webp`）を表示し、描けたら入れ替えます。ローディング画面はキャラクターではなく、この静止画を含むページの読み込みを待ちます。モデルを差し替えたら、頭の範囲と同じ手順で作り直してください。
+
+```sh
+astro dev --background
+./scripts/still.sh
+```
+
 ## アイコン
 
 `public/` のアイコンは `src/assets/icon-source.png`（1410×1410）から作ります。

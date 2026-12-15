@@ -65,8 +65,8 @@ const fetchModel = async (signal?: AbortSignal): Promise<ArrayBuffer> => {
 
 /**
  * Draws her on `canvas`, its background left clear. The runtime (3.6MB of
- * wasm, 1.3MB compressed) and the model (2.4MB) are fetched side by side: one
- * after the other, the model alone added seconds on a slow line.
+ * wasm, 1.3MB compressed) and the model (2.4MB) are fetched side by side, as
+ * neither needs the other until she is created.
  */
 export const createPlayer = async (canvas: HTMLCanvasElement, signal?: AbortSignal): Promise<Player> => {
   const [{ Player }, wasm, clm] = await Promise.all([import('@catchlight/player'), loadRuntime(), fetchModel(signal)]);

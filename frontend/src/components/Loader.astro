@@ -1,12 +1,15 @@
 ---
 // The top page's loading screen: covers everything until the page has
-// loaded and the key-visual character is drawn (lib/loading.ts), then fades
-// away. It gives up waiting after MAX_WAIT_MS, so a slow or broken model never
-// keeps the page hidden. Without JavaScript it is never shown.
+// loaded, then fades away. It does not wait for the live key-visual
+// character: her runtime and model are megabytes, and setting her up takes
+// seconds on a slow machine. A still of her stands in until she has drawn
+// (FirstView.astro), and the still is one of the pictures the page loads.
+// It gives up waiting after MAX_WAIT_MS, so a stalled picture never keeps the
+// page hidden. Without JavaScript it is never shown.
 import Maid from './utils/Maid.astro';
 ---
 
-<!-- data-cursor-off: the cursor's maid stays away while it is up (Cursor.astro) -->
+<!-- data-cursor-off: the cursor's maid stays away while it is up (Cursor.astro); dropped as it fades -->
 <div class="loader" role="status" aria-live="polite" data-loader data-cursor-off>
   <div class="maid">
     <Maid />
@@ -29,7 +32,6 @@ import Maid from './utils/Maid.astro';
 </noscript>
 
 <script>
-  import { characterSettled } from '../lib/loading';
   import { sleep } from '../lib/time';
 
   const MAX_WAIT_MS = 15_000;
@@ -42,8 +44,10 @@ import Maid from './utils/Maid.astro';
     });
 
     // not awaited at the top level: that would hold up the page's other scripts
-    void Promise.race([Promise.all([pageLoaded, characterSettled()]), sleep(MAX_WAIT_MS)]).then(() => {
+    void Promise.race([pageLoaded, sleep(MAX_WAIT_MS)]).then(() => {
       loader.dataset.done = '';
+      // let the cursor's maid in as it starts to fade, not once it is gone
+      loader.removeAttribute('data-cursor-off');
       loader.addEventListener('transitionend', () => loader.remove(), { once: true });
     });
   }
@@ -66,9 +70,12 @@ import Maid from './utils/Maid.astro';
       visibility 0.6s;
   }
 
+  /* fading: the page under it already takes the pointer (and the cursor's
+     maid reads what is under the pointer through it) */
   .loader[data-done] {
     opacity: 0;
     visibility: hidden;
+    pointer-events: none;
   }
 
   /* no scrolling the page behind it */

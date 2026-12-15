@@ -11,9 +11,15 @@
 // scale(1.08)), leaning towards the pointer, and comes a little closer.
 // Pressing squashes her a little.
 //
-// She keeps out of anything marked data-cursor-off (the loading screen, and
-// the first view, where the big character is): she fades out there, still
-// following unseen, and fades back in beside the pointer once it leaves.
+// She keeps out of the box of anything marked data-cursor-off (the loading
+// screen, and the first view's picture of the big character, down to the
+// band with the lace): she fades out there, still following unseen, and
+// fades back in beside the pointer once it leaves. A box counts only where
+// what is under the pointer belongs to the marked element's parent, so
+// something fixed on top from elsewhere (the menu button) does not. It is
+// checked on every move, when the page scrolls under a still pointer, and
+// when an element gains or loses the mark (the loading screen drops it as it
+// fades), so she comes back without waiting for the pointer to move.
 //
 // Mouse only: hidden on touch screens, and it follows without the spring when
 // the reader asks for less motion.
@@ -165,11 +171,25 @@ import Maid from './utils/Maid.astro';
       root.removeAttribute('data-pressed');
     };
 
-    /** Take on what is under the pointer: clickable, or a place she keeps out of. */
+    /** Whether the pointer, over `under`, is in a place she keeps out of. */
+    const isOff = (under: EventTarget | null): boolean =>
+      under instanceof Node &&
+      Array.from(document.querySelectorAll('[data-cursor-off]')).some((zone) => {
+        const box = zone.getBoundingClientRect();
+        const inBox = pointer.x >= box.left && pointer.x < box.right && pointer.y >= box.top && pointer.y < box.bottom;
+        return inBox && (zone.parentElement?.contains(under) ?? false);
+      });
+
+    /** Take in whether the pointer, over `under`, is where she keeps out of. */
+    const place = (under: EventTarget | null): void => {
+      root.toggleAttribute('data-off', isOff(under));
+    };
+
+    /** Take on what is under the pointer: clickable, and where she keeps out of. */
     const enter = (under: EventTarget | null): void => {
       hover = isClickable(under);
       root.toggleAttribute('data-hover', hover);
-      root.toggleAttribute('data-off', under instanceof Element && under.closest('[data-cursor-off]') !== null);
+      place(under);
     };
 
     document.addEventListener(
@@ -188,6 +208,9 @@ import Maid from './utils/Maid.astro';
           snap();
           root.setAttribute('data-visible', '');
         }
+        // the box can end part way across one element (the picture's foot,
+        // over the frame), where no pointerover comes
+        place(event.target);
         follow();
       },
       { passive: true }
@@ -197,6 +220,19 @@ import Maid from './utils/Maid.astro';
       if (event.pointerType !== 'mouse') return;
       enter(event.target);
       follow();
+    });
+
+    // Read what is under a pointer that has not moved, when it may have
+    // changed: the browser only says so on the pointer's next move.
+    const reread = (): void => {
+      if (!root.hasAttribute('data-visible')) return;
+      enter(document.elementFromPoint(pointer.x, pointer.y));
+      follow();
+    };
+    addEventListener('scroll', reread, { passive: true });
+    new MutationObserver(reread).observe(document.body, {
+      subtree: true,
+      attributeFilter: ['data-cursor-off'],
     });
 
     document.addEventListener('pointerdown', (event) => {

@@ -6,7 +6,8 @@
 //   backdrop   the cafe, blurred, behind the window
 //   frame      the whole frame
 //   character  the live model, covering everything above the bottom band,
-//              and her forehead, to pet her by (lib/petting.ts)
+//              and her forehead, to pet her by (lib/petting.ts); until it has
+//              drawn, a still of its first frame in its place
 //   frame      the same frame, minus her head
 //   ribbon     on the middle of the bottom edge
 //   lace
@@ -16,6 +17,7 @@ import background from '../assets/first-view/background.jpg';
 import logo from '../assets/first-view/logo.png';
 import release from '../assets/first-view/release.svg';
 import ribbon from '../assets/first-view/ribbon.png';
+import still from '../assets/models/nekomai.still.webp';
 import tagline from '../assets/first-view/tagline.svg';
 import { FACE, FOREHEAD, PICTURE_HEIGHT, PICTURE_WIDTH } from '../lib/character';
 import { RELEASE, SITE_NAME, TAGLINE } from '../lib/site';
@@ -23,6 +25,16 @@ import { KeyVisualCharacter } from './KeyVisualCharacter.tsx';
 import Img from './utils/Img.astro';
 import Lace from './utils/Lace.astro';
 import PictureFrame from './utils/PictureFrame.astro';
+
+// Once she stands (up to 9:10, below), the turned stage is this many
+// hundredths of the screen's width wide, to keep its tilted sides off the
+// screen.
+const STANDING_STAGE_WIDTH = 220;
+
+// How wide the still is drawn, for picking its size: the picture covers the
+// first view, so it is the screen's width, or its height times the picture's
+// aspect if wider; once she stands, the stage's width.
+const stillSizes = `(max-aspect-ratio: 9/10) ${STANDING_STAGE_WIDTH}vw, max(100vw, ${Math.ceil((100 * PICTURE_WIDTH) / PICTURE_HEIGHT)}vh)`;
 
 // What the layout is worked out from, as numbers for the stylesheet. Set
 // once on the root as custom properties; every element inherits them.
@@ -42,6 +54,7 @@ const measures = {
   '--forehead-width': FOREHEAD.width,
   '--forehead-height': FOREHEAD.height,
   '--forehead-angle': FOREHEAD.angle,
+  '--standing-stage-width': STANDING_STAGE_WIDTH,
   // height over width of each picture
   '--logo-ratio': logo.height / logo.width,
   '--tagline-ratio': tagline.height / tagline.width,
@@ -52,16 +65,18 @@ const measures = {
 };
 ---
 
-<!-- data-cursor-off: the cursor's maid stays away from the big character (Cursor.astro) -->
-<header class="first-view" style={measures} data-cursor-off>
+<header class="first-view" style={measures}>
   <div class="backdrop">
     <Image src={background} alt="" widths={[480, 900]} sizes="100vw" loading="eager" />
   </div>
 
   <PictureFrame />
 
-  <div class="character">
+  <!-- data-cursor-off: the cursor's maid stays away from the picture of her,
+       down to the band (Cursor.astro) -->
+  <div class="character" data-cursor-off>
     <div class="stage">
+      <Image class="still" src={still} alt="" widths={[960, 1440, 1920]} sizes={stillSizes} loading="eager" />
       <KeyVisualCharacter client:load />
     </div>
     <div class="stage in-front">
@@ -215,7 +230,8 @@ const measures = {
      keep that edge above the screen, and made as much longer so it still
      reaches the band. Its sides (the picture's top and bottom edges; her
      other ear is cut off by the top one) are tilted too, so it is made wide
-     enough (220cqw) to keep them off the screen.
+     enough (--standing-stage-width hundredths of the screen's width) to keep
+     them off the screen.
      Down the screen, a point of the picture then lies sin(turn) times how
      far right of the picture's centre it is, plus cos(turn) times how far
      below, below the stage's centre. Both are positive, so of her face's
@@ -224,7 +240,7 @@ const measures = {
     .first-view {
       --turn: 84deg;
       --lift: 6cqw;
-      --stage-width: max(220cqw, var(--area-height) + 2 * var(--lift));
+      --stage-width: max(var(--standing-stage-width) * 1cqw, var(--area-height) + 2 * var(--lift));
       --centre-y: calc(var(--stage-width) / 2 - var(--lift));
       /* the stage is the picture's shape, so the picture fills it */
       --picture-height: calc(var(--stage-width) / var(--picture-aspect));
@@ -293,11 +309,34 @@ const measures = {
     }
   }
 
-  .stage :global(canvas) {
+  /* The still (scripts/still.sh) is the picture the model draws first, so it
+     is laid exactly as the canvas draws it: covering the stage from its top
+     left (coverCamera in lib/character.ts). The page is shown before the
+     model has drawn (Loader.astro); until then the canvas is clear and the
+     still shows, and her forehead cannot be petted. Once her first frame is
+     on screen (data-drawn) the still goes: the same pose, so she does not
+     seem to change. */
+  .stage :global(canvas),
+  .still {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     /* the warm light of the cafe (the bare picture looks a little blue) */
     filter: sepia(0.2) hue-rotate(-15deg) saturate(1.2);
+  }
+
+  .still {
+    object-fit: cover;
+    object-position: left top;
+  }
+
+  .stage:has(:global(canvas[data-drawn])) .still {
+    visibility: hidden;
+  }
+
+  .stage :global(canvas:not([data-drawn]) + .forehead) {
+    visibility: hidden;
   }
 
   /* Where she can be petted (lib/petting.ts): an ellipse over her forehead,

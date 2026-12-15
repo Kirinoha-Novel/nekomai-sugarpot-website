@@ -105,16 +105,16 @@ const rootStyle = { '--orange': THEME_COLOR };
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 
-    <!-- The key-visual character's runtime and model (lib/character.ts): the
-         loading screen waits for her, and without these they would only start
-         once the page's scripts had loaded and run. as="fetch" + crossorigin
-         match the fetch() that uses them, so the preloaded copies are taken. -->
-    {isHome && (
-      <>
-        <link rel="preload" href={WASM_URL} as="fetch" type="application/wasm" crossorigin="anonymous" />
-        <link rel="preload" href={MODEL_URL} as="fetch" crossorigin="anonymous" />
-      </>
-    )}
+    <!-- The key-visual character's runtime and model (lib/character.ts):
+         without these they would only start once the page's scripts had
+         loaded and run. Low priority: the loading screen waits for the first
+         view's pictures, not for her (Loader.astro), so those go first.
+         as="fetch" + crossorigin match the fetch() that uses them, so the
+         preloaded copies are taken. -->
+    {isHome &&
+      [WASM_URL, MODEL_URL].map((href) => (
+        <link rel="preload" href={href} as="fetch" crossorigin="anonymous" fetchpriority="low" />
+      ))}
 
     <!-- Structured data -->
     {isHome && <script is:inline type="application/ld+json" set:html={websiteJsonLd} />}

@@ -1,6 +1,5 @@
-import { useEffect, useRef, type FC } from 'react';
+import { useEffect, useRef, useState, type FC } from 'react';
 import { coverCamera, createPlayer } from '../lib/character';
-import { settleCharacter } from '../lib/loading';
 import { prefersReducedMotion } from '../lib/motion';
 import { animate } from '../lib/petting';
 import { nextFrame } from '../lib/time';
@@ -45,11 +44,14 @@ const draw = async (canvas: HTMLCanvasElement, forehead: HTMLElement, signal: Ab
 
 /**
  * The catchlight character, drawn to cover the whole canvas, and where she can
- * be petted, which the page lays over her forehead.
+ * be petted, which the page lays over her forehead. The canvas is marked
+ * `data-drawn` once her first frame is on screen, for the page to put away
+ * the still that stands in for her until then (FirstView.astro).
  */
 export const KeyVisualCharacter: FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const foreheadRef = useRef<HTMLDivElement>(null);
+  const [drawn, setDrawn] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -57,17 +59,19 @@ export const KeyVisualCharacter: FC = () => {
     if (!canvas || !forehead) return;
     const abort = new AbortController();
     draw(canvas, forehead, abort.signal)
+      .then(() => {
+        if (!abort.signal.aborted) setDrawn(true);
+      })
       .catch((error: unknown) => {
         if (!abort.signal.aborted) console.warn('catchlight: the character could not be drawn', error);
-      })
-      .finally(settleCharacter);
+      });
     return () => abort.abort();
   }, []);
 
   // decorative: the page's heading carries the content; sized and placed by the page
   return (
     <>
-      <canvas ref={canvasRef} aria-hidden="true" />
+      <canvas ref={canvasRef} aria-hidden="true" data-drawn={drawn || undefined} />
       <div ref={foreheadRef} className="forehead" aria-hidden="true" />
     </>
   );
