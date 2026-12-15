@@ -59,6 +59,24 @@ nix shell nixpkgs#pngquant nixpkgs#oxipng -c sh -c \
   'pngquant --quality=80-95 --strip --force --ext .png public/*.png && oxipng -o max --strip safe public/*.png'
 ```
 
+## OGP 画像
+
+`public/ogp.png`（1200×630）はトップページのファーストビューのスクリーンショットです。デザインが変わったら、dev サーバーを起動した状態で、リポジトリのルートから撮り直します。ローディング画面が消えるのを待ち、右上のメニューボタンは隠して撮ります。キャラクターは瞬きするので、数枚撮って目が開いているものを選んでください。
+
+```sh
+nix develop -c sh -c '
+export AGENT_BROWSER_SESSION=ogp AGENT_BROWSER_EXECUTABLE_PATH=/run/current-system/sw/bin/google-chrome
+agent-browser set viewport 1200 630
+agent-browser open http://localhost:4321/
+agent-browser wait 8000
+agent-browser eval "document.querySelector(\"astro-dev-toolbar\")?.remove(); document.querySelector(\"[class*=header]\")?.style.setProperty(\"display\", \"none\")"
+for i in 1 2 3 4; do agent-browser screenshot /tmp/ogp-$i.png; agent-browser wait 1300; done
+agent-browser close'
+# 選んだものを public/ogp.png に置き、アイコンと同じく圧縮する
+nix shell nixpkgs#pngquant nixpkgs#oxipng -c sh -c \
+  'pngquant --quality=80-95 --strip --force --ext .png frontend/public/ogp.png && oxipng -o max --strip safe frontend/public/ogp.png'
+```
+
 ## 外部素材のクレジット
 
 - フッターのティーポット（`src/assets/footer/teapot.svg`、`/teapot` へのリンク）: "Teapot" by [Lorc](https://game-icons.net/1x1/lorc/teapot.html)（game-icons.net）、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。`viewBox` を絵の範囲に切り詰めた以外は手を加えていません。

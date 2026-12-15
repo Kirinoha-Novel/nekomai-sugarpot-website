@@ -5,17 +5,12 @@
 // ============================================================================
 // TODO (<head>)
 // ----------------------------------------------------------------------------
-// [ ] OGP 画像 = トップページのスクショ（静止画 1200x630 PNG, 5MB 未満）
-//     → トップページのデザイン完成後に撮る:
-//         google-chrome --headless --hide-scrollbars --window-size=1200,630 \
-//           --screenshot=frontend/public/ogp.png http://localhost:8787/
-//       （アニメーション途中が写らないよう注意）
-//     → `image` のデフォルトを "/ogp.png" にし、og:image:width / og:image:height も追加
 // [ ] 公開（インデックス解禁）時に noindex を解除する
 //     → 下の NOINDEX_ALL を false にし、public/_headers の X-Robots-Tag を消す
 // ============================================================================
 //
-// The icons in public/ are made from src/assets/icon-source.png (see README.md).
+// The icons in public/ are made from src/assets/icon-source.png, and the OGP
+// image (public/ogp.png) is a screenshot of the top page (see README.md).
 
 import '../styles/global.css';
 
@@ -38,19 +33,20 @@ type Props = {
   /** Page title. Rendered as "<title> | SITE_NAME"; omit for the site name only. */
   title?: string;
   description?: string;
-  /** OGP image: path under public/ (e.g. "/ogp.png"). 1200x630 PNG/JPG recommended. */
-  image?: string;
   /** Exclude from search engines (error pages etc.) */
   noindex?: boolean;
 };
 
-const { title, description = SITE_DESCRIPTION, image, noindex = false } = Astro.props;
+const { title, description = SITE_DESCRIPTION, noindex = false } = Astro.props;
+
+/** The OGP image of every page: the top page's first view, at 1200x630. */
+const OGP_IMAGE = { path: '/ogp.png', width: 1200, height: 630 };
 
 const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 // build.format: 'file' makes pathnames like /index.html or /teapot.html; strip them to /, /teapot
 const pathname = Astro.url.pathname.replace(/(index)?\.html$/u, '');
 const canonicalURL = new URL(pathname, Astro.site);
-const imageURL = image ? new URL(image, Astro.site) : undefined;
+const imageURL = new URL(OGP_IMAGE.path, Astro.site);
 
 // JSON-LD (schema.org WebSite): tells Google the site name shown in search results.
 // Google reads it from the home page only.
@@ -93,11 +89,13 @@ const rootStyle = { '--orange': THEME_COLOR };
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
-    {imageURL && <meta property="og:image" content={imageURL} />}
-    {imageURL && <meta property="og:image:alt" content={SITE_NAME} />}
+    <meta property="og:image" content={imageURL} />
+    <meta property="og:image:width" content={String(OGP_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OGP_IMAGE.height)} />
+    <meta property="og:image:alt" content={SITE_NAME} />
 
     <!-- X: title / description / image fall back to og:* -->
-    <meta name="twitter:card" content={imageURL ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content={X_ACCOUNT.handle} />
     <meta name="twitter:creator" content={AUTHOR_X_HANDLE} />
 
