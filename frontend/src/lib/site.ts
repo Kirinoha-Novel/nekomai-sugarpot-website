@@ -61,3 +61,14 @@ export const SECTIONS = {
 } as const;
 
 export type Section = (typeof SECTIONS)[keyof typeof SECTIONS];
+
+/**
+ * The video in the MOVIE section, on YouTube. It plays in YouTube's own
+ * player, in a popup over the page (components/movie/VideoPopup.astro):
+ * YouTube does not allow decorating its player, so the framed screen only
+ * opens it.
+ */
+export const MOVIE = {
+  youtubeId: 'z08k__1jYL4',
+  title: `${SITE_NAME} 紹介動画`,
+} as const;

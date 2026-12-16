@@ -1,0 +1,176 @@
+---
+// The MOVIE popup: the video in YouTube's own player over the page, opened
+// by the element marked data-movie-open (the screen, Movie.astro).
+//
+// YouTube does not allow decorating its player, so it stands bare: embedded
+// as YouTube's share > embed code gives it, and playing as the popup opens.
+// It is loaded only then, and dropped as the popup shuts, which also stops
+// the video.
+//
+// It opens and shuts as the menu does (Header.tsx), from the same cat
+// button: the dark sheet spreads from the button as a circle and shrinks
+// back (global.css's --menu-reveal-*), while the button's ≡ turns into × and
+// back (CatButton.module.css). When it shuts it stays open (data-closing)
+// until the × has turned back into ≡, well after the sheet has shrunk, and
+// only then goes: the menu's own cat button, the same and in the same place,
+// is left showing, so the one takes over from the other without a seam.
+//
+// Laid out after www.foolnight.com: the screen nearly black, the player in
+// the middle.
+import catFrame from '../../assets/header/cat-frame.svg';
+import { MOVIE } from '../../lib/site';
+import catButton from '../utils/CatButton.module.css';
+import Img from '../utils/Img.astro';
+
+const embed = new URL(`https://www.youtube.com/embed/${MOVIE.youtubeId}`);
+embed.searchParams.set('autoplay', '1');
+---
+
+<dialog class="popup" aria-label={MOVIE.title} data-movie-popup data-cursor-off>
+  <div class="sheet" data-movie-sheet>
+    <div class="player">
+      <iframe
+        title={MOVIE.title}
+        data-src={embed.href}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    </div>
+  </div>
+  <button class={catButton.button} type="button" aria-label="閉じる" data-movie-close>
+    <Img class={catButton.frame} src={catFrame} alt="" />
+    <span class={catButton.bars} aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  </button>
+</dialog>
+
+<style>
+  .popup {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: none;
+    background: none;
+  }
+
+  .popup::backdrop {
+    background: none;
+  }
+
+  /* It fills the screen, so a click on the dark part round the player is a
+     click on the sheet itself (and closes it, in the script below). */
+  .sheet {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    padding: var(--space-6) var(--space-4);
+    background: rgb(0 0 0 / 0.9);
+    clip-path: var(--menu-reveal-shut);
+    transition: clip-path var(--menu-reveal-time) ease;
+  }
+
+  .popup[open]:not([data-closing]) .sheet {
+    clip-path: var(--menu-reveal-open);
+  }
+
+  @starting-style {
+    .popup[open] .sheet {
+      clip-path: var(--menu-reveal-shut);
+    }
+  }
+
+  /* 16:9, at most 960px wide and as tall as fits */
+  .player {
+    width: min(100vw - 2 * var(--space-4), 960px, (100dvh - 2 * var(--space-6)) * 16 / 9);
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* the page under the popup stays put */
+  :global(html:has(dialog[data-movie-popup][open])) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  const open = document.querySelector<HTMLElement>('[data-movie-open]');
+  const popup = document.querySelector<HTMLDialogElement>('[data-movie-popup]');
+  const player = popup?.querySelector<HTMLIFrameElement>('iframe');
+  const sheet = popup?.querySelector<HTMLElement>('[data-movie-sheet]');
+  const close = popup?.querySelector<HTMLButtonElement>('[data-movie-close]');
+
+  /** At most this long to wait for the bars, should their transition not end (ms). */
+  const BARS_TIMEOUT = 1500;
+
+  if (open && popup && player && sheet && close) {
+    /** Resolves when the button's bars have turned back into ≡ (their turning ends bubble up to it). */
+    const barsBack = (): Promise<void> =>
+      new Promise((resolve) => {
+        const abort = new AbortController();
+        const done = (): void => {
+          abort.abort();
+          resolve();
+        };
+        close.addEventListener(
+          'transitionend',
+          (event) => {
+            if (event.propertyName === 'rotate') done();
+          },
+          { signal: abort.signal }
+        );
+        setTimeout(done, BARS_TIMEOUT);
+      });
+
+    // Shut as the menu does: stop the video, shrink the sheet into the cat
+    // and turn × back into ≡, and close once ≡ is back.
+    const shut = async (): Promise<void> => {
+      if (!popup.open || popup.hasAttribute('data-closing')) return;
+      popup.toggleAttribute('data-closing', true);
+      player.removeAttribute('src');
+      close.removeAttribute('data-cross');
+      await barsBack();
+      popup.close();
+    };
+
+    open.addEventListener('click', () => {
+      player.src = player.dataset.src ?? '';
+      // the button comes on screen as ×, so it turns from ≡ into ×
+      close.toggleAttribute('data-cross', true);
+      popup.showModal();
+    });
+
+    close.addEventListener('click', () => void shut());
+
+    // a click outside the player lands on the sheet itself
+    sheet.addEventListener('click', (event) => {
+      if (event.target === sheet) void shut();
+    });
+
+    // Esc shuts it the same way
+    popup.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      void shut();
+    });
+
+    // however it closed (a browser may close it on a second Esc at once)
+    popup.addEventListener('close', () => {
+      popup.removeAttribute('data-closing');
+      close.removeAttribute('data-cross');
+      player.removeAttribute('src');
+      open.focus();
+    });
+  }
+</script>

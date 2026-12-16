@@ -5,9 +5,8 @@
 ## 中身の差し替え
 
 - [ ] **NEWS の項目**: `frontend/src/lib/news.ts` の 6 件は Figma からの仮（日付 `202X.MM.DD`、リンク先 `example.com`）。本物のお知らせに差し替える（新しいものを上に足す）。
-- [ ] **MOVIE の動画**: `frontend/src/components/Movie.astro` はスクリーンの絵だけ。告知ムービーができたら、暗いスクリーンの上に動画を載せる。
+- [ ] **MOVIE の動画**: `frontend/src/lib/site.ts` の `MOVIE.youtubeId` は仮（z08k__1jYL4）。告知ムービーができたら差し替える。
 
 ## 公開時
 
 - [ ] **検索よけ（noindex）を外す**: `frontend/src/layouts/Layout.astro` の `NOINDEX_ALL` を `false` にし、`frontend/public/_headers` の `X-Robots-Tag` を消す。
-

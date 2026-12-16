@@ -1,0 +1,170 @@
+---
+// The MOVIE screen's play mark: a cup of coffee seen from above, on its
+// saucer, with the play triangle as its latte art, PLAY MOVIE along the
+// bottom of the saucer and the shop's name round its upper right.
+//
+// Drawn in a 100-unit box centred on the cup, in white and cream on the
+// screen, with the screen's colour where pieces are cut apart. It fills
+// whatever box it is given (Movie.astro sizes it).
+import Play from '@lucide/astro/icons/play';
+
+// Angles are in degrees clockwise from the right, so negative is upwards.
+
+/** The point at `degrees` on the circle of `radius` round the middle, as "x y". */
+const pointAt = (degrees: number, radius: number): string => {
+  const angle = (degrees * Math.PI) / 180;
+  return `${radius * Math.cos(angle)} ${radius * Math.sin(angle)}`;
+};
+
+/** An arc of the circle of `radius` round the middle, from `from` to `to` degrees. */
+const arcPath = (radius: number, from: number, to: number): string => {
+  const largeArc = Math.abs(to - from) > 180 ? 1 : 0;
+  const clockwise = to > from ? 1 : 0;
+  return `M ${pointAt(from, radius)} A ${radius} ${radius} 0 ${largeArc} ${clockwise} ${pointAt(to, radius)}`;
+};
+
+// Where white pieces meet, a line of the screen's colour, CUT wide, keeps
+// them apart: between the cup and the saucer, and round the handle.
+const CUT = 1.5;
+
+// The saucer: a thick ring at the edge of the box.
+const SAUCER_OUTER = 48;
+const SAUCER_WIDTH = 15;
+const SAUCER_INNER = SAUCER_OUTER - SAUCER_WIDTH;
+const SAUCER_RADIUS = SAUCER_OUTER - SAUCER_WIDTH / 2;
+
+// The well the cup sits in: a faint hairline a little way out from the cup.
+const WELL_RADIUS = SAUCER_INNER + 2.5;
+const WELL_WIDTH = CUT / 2;
+
+// The cup's rim: a ring just inside the saucer.
+const RIM_WIDTH = 5;
+const RIM_OUTER = SAUCER_INNER - CUT;
+const RIM_RADIUS = RIM_OUTER - RIM_WIDTH / 2;
+
+// A hairline of the screen's colour just outside the rim, all the way round:
+// it only shows where the handle meets the cup (elsewhere it lies in the
+// gap), and keeps the two apart.
+const SEAM_WIDTH = CUT / 2;
+const SEAM_RADIUS = RIM_OUTER + SEAM_WIDTH / 2;
+
+// The handle: a bar from the rim out to the right, onto the saucer and
+// stopping short of its edge, round at its far end only. Its outline is
+// half hidden under it, so it is drawn twice CUT wide.
+const HANDLE_HEIGHT = 7;
+const HANDLE_END = SAUCER_OUTER - 3;
+const HANDLE_PATH = [
+  `M ${RIM_RADIUS} ${-HANDLE_HEIGHT / 2}`,
+  `H ${HANDLE_END - HANDLE_HEIGHT / 2}`,
+  `a ${HANDLE_HEIGHT / 2} ${HANDLE_HEIGHT / 2} 0 0 1 0 ${HANDLE_HEIGHT}`,
+  `H ${RIM_RADIUS}`,
+  'Z',
+].join(' ');
+
+// The light on the coffee: an arc in the upper right, a little inside the
+// rim, with round ends.
+const HIGHLIGHT_RADIUS = RIM_RADIUS - RIM_WIDTH / 2 - 4;
+const HIGHLIGHT_WIDTH = 2.5;
+const HIGHLIGHT_PATH = arcPath(HIGHLIGHT_RADIUS, -75, -25);
+
+// Lucide's "play" in the cup, its box about a half of the cup across (the
+// triangle itself is about three quarters of its box).
+const PLAY_SIZE = RIM_RADIUS * 1.1;
+
+// The writing on the saucer, each line centred on its arc:
+// - PLAY MOVIE along the bottom from left to right (anticlockwise, its
+//   letters' tops towards the cup), in the middle of the saucer's width;
+// - the shop's name, smaller, round the upper right (clockwise, tops
+//   outwards), hard by the saucer's edge and high enough to stay clear of
+//   the handle.
+const PLAY_LABEL_SIZE = 8;
+const SHOP_NAME_SIZE = 5.5;
+const SHOP_NAME_AT = -50;
+const SHOP_NAME_RADIUS = SAUCER_OUTER - CUT - SHOP_NAME_SIZE / 2;
+const WRITING = [
+  { id: 'movie-play', text: 'PLAY MOVIE', size: PLAY_LABEL_SIZE, path: arcPath(SAUCER_RADIUS, 180, 0) },
+  {
+    id: 'movie-shop-name',
+    text: 'nekomai * sugarpot',
+    size: SHOP_NAME_SIZE,
+    path: arcPath(SHOP_NAME_RADIUS, SHOP_NAME_AT - 90, SHOP_NAME_AT + 90),
+  },
+];
+---
+
+<svg class="mark" viewBox="-50 -50 100 100" aria-hidden="true">
+  <circle class="saucer" r={SAUCER_RADIUS} stroke-width={SAUCER_WIDTH} />
+  <circle class="well" r={WELL_RADIUS} stroke-width={WELL_WIDTH} />
+  {WRITING.map(({ id, text, size, path }) => (
+    <>
+      <path id={id} d={path} fill="none" />
+      <text class="writing" font-size={size}>
+        <textPath href={`#${id}`} startOffset="50%">
+          {text}
+        </textPath>
+      </text>
+    </>
+  ))}
+  <path class="handle" d={HANDLE_PATH} stroke-width={2 * CUT} />
+  <circle class="rim" r={RIM_RADIUS} stroke-width={RIM_WIDTH} />
+  <circle class="seam" r={SEAM_RADIUS} stroke-width={SEAM_WIDTH} />
+  <path class="highlight" d={HIGHLIGHT_PATH} stroke-width={HIGHLIGHT_WIDTH} />
+  <Play x={-PLAY_SIZE / 2} y={-PLAY_SIZE / 2} width={PLAY_SIZE} height={PLAY_SIZE} fill="currentColor" />
+</svg>
+
+<style>
+  /* The cup white, the saucer a shade darker (cream) so the cup stands out
+     from it, and the screen's colour (Movie.astro) where pieces are cut
+     apart and for the writing, as if cut out. */
+  .mark {
+    --cup-color: #fff;
+    --saucer-color: #f2e6da;
+    --cut-color: #391617;
+    --well-color: color-mix(in srgb, var(--cut-color) 22%, transparent);
+
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    color: var(--cup-color);
+  }
+
+  circle,
+  .highlight {
+    fill: none;
+  }
+
+  .saucer {
+    stroke: var(--saucer-color);
+  }
+
+  .well {
+    stroke: var(--well-color);
+  }
+
+  .rim,
+  .highlight {
+    stroke: var(--cup-color);
+  }
+
+  .seam {
+    stroke: var(--cut-color);
+  }
+
+  .highlight {
+    stroke-linecap: round;
+  }
+
+  .handle {
+    fill: var(--cup-color);
+    stroke: var(--cut-color);
+    paint-order: stroke;
+  }
+
+  .writing {
+    fill: var(--cut-color);
+    text-anchor: middle;
+    dominant-baseline: central;
+    letter-spacing: 0.08em;
+  }
+</style>
