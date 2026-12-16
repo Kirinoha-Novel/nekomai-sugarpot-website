@@ -26,7 +26,7 @@ img {
   /* the footer's band under its lace (Footer.astro), the same on every
      screen; the error pages leave room for it (ErrorLayout.astro) */
   --footer-band-height: 204px;
-  /* text and lines on white: the error pages' words, the teapot's outline */
+  /* text on white: the error pages' words */
   --ink: #6b4a3a;
 
   /* ---- stacking ----

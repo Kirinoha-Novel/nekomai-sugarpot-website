@@ -1,0 +1,81 @@
+---
+// The 418 page's cup (pages/teapot.astro): the MOVIE section's cup on its
+// saucer (utils/Cup.astro), here with red tea in it, and the circle's logo
+// printed on the bottom of the cup, seen through the tea.
+//
+// Only a picture for now: the page is to become the menu of the café where
+// the cat sister Rakuta works.
+import brandLogo from '../assets/footer/brand-logo.png';
+import { CUP_INSIDE_RADIUS } from '../lib/cup';
+import Cup from './utils/Cup.astro';
+
+const R = CUP_INSIDE_RADIUS;
+
+// The logo across a little over half of the bottom, centred, its shape kept.
+const LOGO_WIDTH = R * 1.15;
+const LOGO_HEIGHT = (LOGO_WIDTH * brandLogo.height) / brandLogo.width;
+---
+
+<div class="tea-cup">
+  <Cup id="tea" label="418 I'm a teapot.">
+    <g slot="inside">
+      <defs>
+        <!-- the logo is white on transparent: as a mask, it lets the colour
+             through in its own shape -->
+        <mask id="tea-logo" maskContentUnits="userSpaceOnUse">
+          <image
+            href={brandLogo.src}
+            x={-LOGO_WIDTH / 2}
+            y={-LOGO_HEIGHT / 2}
+            width={LOGO_WIDTH}
+            height={LOGO_HEIGHT}
+          />
+        </mask>
+        <!-- deeper, so darker, towards the rim -->
+        <radialGradient id="tea-depth">
+          <stop class="shallow" offset="0%" />
+          <stop class="deep" offset="100%" />
+        </radialGradient>
+      </defs>
+      <circle class="bottom" r={R} />
+      <circle class="logo" r={R} mask="url(#tea-logo)" />
+      <circle class="tea" r={R} fill="url(#tea-depth)" />
+    </g>
+  </Cup>
+</div>
+
+<style>
+  /* The tea is translucent over the white bottom, from --tea-shallow in the
+     middle to --tea-deep by the rim; the cup's lines (Cup.astro) are the tea
+     as it looks there. The logo is in the cup's writing colour, under the
+     tea. */
+  .tea-cup {
+    --tea-color: #b8321e;
+    --tea-shallow: 0.5;
+    --tea-deep: 0.8;
+    --drink-color: color-mix(in srgb, var(--tea-color) calc(var(--tea-deep) * 100%), #fff);
+
+    width: min(320px, 80vw);
+    aspect-ratio: 1;
+  }
+
+  .bottom {
+    fill: #fff;
+  }
+
+  .logo {
+    fill: var(--text-color);
+  }
+
+  stop {
+    stop-color: var(--tea-color);
+  }
+
+  .shallow {
+    stop-opacity: var(--tea-shallow);
+  }
+
+  .deep {
+    stop-opacity: var(--tea-deep);
+  }
+</style>

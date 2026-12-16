@@ -1,11 +1,11 @@
 ---
 // Served by backend with "418 I'm a teapot" (see backend/src/index.ts).
-// RFC 2324 (HTCPCP/1.0) / RFC 7168. A teapot to play with: ask her for
-// coffee or for tea (components/Teapot.astro).
-import Teapot from '../components/Teapot.astro';
+// RFC 2324 (HTCPCP/1.0) / RFC 7168. For now a cup of tea
+// (components/TeaCup.astro); to become the café's menu.
+import TeaCup from '../components/TeaCup.astro';
 import ErrorLayout from '../layouts/ErrorLayout.astro';
 ---
 
 <ErrorLayout status={418} reason="I'm a teapot" message="私はティーポットなので、コーヒーは淹れられません。">
-  <Teapot />
+  <TeaCup />
 </ErrorLayout>

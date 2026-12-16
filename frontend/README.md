@@ -18,8 +18,8 @@
 src/
 ├── pages/          index（トップ）、404 / 500 / teapot（エラーページ）、robots.txt と manifest.json の生成
 ├── layouts/        Layout（<head> 一式）、ErrorLayout（エラーページ共通）
-├── components/     ページの各部分（Header / FirstView / News / Movie / Footer / Cursor / Loader / Teapot）
-│   └── utils/      それらの部品（額縁、レース、セクションの絵、メイドの画像）
+├── components/     ページの各部分（Header / FirstView / News / Movie / Footer / Cursor / Loader / TeaCup）
+│   └── utils/      それらの部品（額縁、レース、セクションの絵、メイドの画像、カップ）
 ├── lib/
 │   ├── site.ts     サイト名（と別名）・説明・キャッチコピー・テーマ色・著作権表示の年・サークルと X のリンク・セクションの id
 │   ├── news.ts     NEWS の項目
