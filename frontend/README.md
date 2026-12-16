@@ -88,4 +88,4 @@ nix shell nixpkgs#pngquant nixpkgs#oxipng -c sh -c \
 
 ## 外部素材のクレジット
 
-- フッターのティーポット（`src/assets/footer/teapot.svg`、`/teapot` へのリンク）: "Teapot" by [Lorc](https://game-icons.net/1x1/lorc/teapot.html)（game-icons.net）、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。`viewBox` を絵の範囲に切り詰めた以外は手を加えていません。
+- フッターのティーポット（`src/assets/footer/teapot.svg`、`/teapot` へのリンク）: [Pinhead Map Icons](https://github.com/waysidemapping/pinhead) の "teapot"、[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)（パブリックドメイン。表記の義務はありませんが出典として記します）。`viewBox` を絵の範囲に切り詰めた以外は手を加えていません。
