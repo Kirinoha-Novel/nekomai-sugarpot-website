@@ -1,0 +1,138 @@
+---
+// A cup on its saucer, seen from above, with a label along the bottom of the
+// saucer and the shop's name round its upper right. Drawn in a 100-unit box
+// centred on the cup (viewBox -50 -50 100 100); it fills whatever box it is
+// given.
+//
+// The same picture wherever it is put: the cup white, the saucer cream, the
+// writing dark brown (--text-color on the svg, for what is in the cup to use
+// too), and the lines (where pieces are cut apart, and the gap between the
+// cup and the saucer) in the colour of the drink, --drink-color, which the
+// page sets (required). The cup is filled with that colour; the page can
+// draw more of the drink over it in the "inside" slot (in the circle of
+// CUP_INSIDE_RADIUS, lib/cup.ts), under the rim and the light on the drink,
+// and anything on top of everything in the default slot.
+import {
+  CUP_INSIDE_RADIUS,
+  CUT,
+  GAP_RADIUS,
+  GAP_WIDTH,
+  HANDLE_PATH,
+  HIGHLIGHT_PATH,
+  HIGHLIGHT_WIDTH,
+  LABEL_PATH,
+  LABEL_SIZE,
+  RIM_RADIUS,
+  RIM_WIDTH,
+  SAUCER_RADIUS,
+  SAUCER_WIDTH,
+  SEAM_RADIUS,
+  SEAM_WIDTH,
+  SHOP_NAME,
+  SHOP_NAME_PATH,
+  SHOP_NAME_SIZE,
+  WELL_RADIUS,
+  WELL_WIDTH,
+} from '../../lib/cup';
+
+type Props = {
+  /** prefix for the ids of the writing's paths, unique in the page */
+  id: string;
+  /** written along the bottom of the saucer */
+  label: string;
+};
+
+const { id, label } = Astro.props;
+
+const WRITING = [
+  { id: `${id}-label`, text: label, size: LABEL_SIZE, path: LABEL_PATH },
+  { id: `${id}-shop-name`, text: SHOP_NAME, size: SHOP_NAME_SIZE, path: SHOP_NAME_PATH },
+];
+---
+
+<svg class="cup" viewBox="-50 -50 100 100" aria-hidden="true">
+  <circle class="saucer" r={SAUCER_RADIUS} stroke-width={SAUCER_WIDTH} />
+  <circle class="well" r={WELL_RADIUS} stroke-width={WELL_WIDTH} />
+  {WRITING.map(({ id, text, size, path }) => (
+    <>
+      <path id={id} d={path} fill="none" />
+      <text class="writing" font-size={size}>
+        <textPath href={`#${id}`} startOffset="50%">
+          {text}
+        </textPath>
+      </text>
+    </>
+  ))}
+  <circle class="gap" r={GAP_RADIUS} stroke-width={GAP_WIDTH} />
+  <path class="handle" d={HANDLE_PATH} stroke-width={2 * CUT} />
+  <circle class="drink" r={CUP_INSIDE_RADIUS} />
+  <slot name="inside" />
+  <circle class="rim" r={RIM_RADIUS} stroke-width={RIM_WIDTH} />
+  <circle class="seam" r={SEAM_RADIUS} stroke-width={SEAM_WIDTH} />
+  <path class="highlight" d={HIGHLIGHT_PATH} stroke-width={HIGHLIGHT_WIDTH} />
+  <slot />
+</svg>
+
+<style>
+  /* The cup white, the saucer a shade darker (cream) so the cup stands out
+     from it, the drink's colour where pieces are cut apart, as if cut out,
+     and the writing the same in every cup. */
+  .cup {
+    --cup-color: #fff;
+    --saucer-color: #f2e6da;
+    --text-color: #391617;
+
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    color: var(--cup-color);
+  }
+
+  circle,
+  .highlight {
+    fill: none;
+  }
+
+  .drink {
+    fill: var(--drink-color);
+  }
+
+  .gap {
+    stroke: var(--drink-color);
+  }
+
+  .saucer {
+    stroke: var(--saucer-color);
+  }
+
+  .well {
+    stroke: color-mix(in srgb, var(--drink-color) 22%, transparent);
+  }
+
+  .rim,
+  .highlight {
+    stroke: var(--cup-color);
+  }
+
+  .seam {
+    stroke: var(--drink-color);
+  }
+
+  .highlight {
+    stroke-linecap: round;
+  }
+
+  .handle {
+    fill: var(--cup-color);
+    stroke: var(--drink-color);
+    paint-order: stroke;
+  }
+
+  .writing {
+    fill: var(--text-color);
+    text-anchor: middle;
+    dominant-baseline: central;
+    letter-spacing: 0.08em;
+  }
+</style>

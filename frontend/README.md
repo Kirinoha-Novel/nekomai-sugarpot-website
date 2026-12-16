@@ -28,6 +28,7 @@ src/
 │   ├── loading.ts  キャラクターの描画完了をローディング画面に知らせる
 │   ├── scroll.ts   時間を指定したスクロール（メニュー用）
 │   ├── spring.ts   減衰ばね（カーソルのメイド、なでる動き）
+│   ├── cup.ts      上から見たカップとソーサーの寸法（MOVIE の再生マーク、418 の紅茶）
 │   ├── math.ts / time.ts  clamp / sleep
 │   └── motion.ts   「視差効果を減らす」設定の判定
 ├── styles/global.css  色・文字サイズ・行の高さ・余白のスケール、重なり順、壁紙
