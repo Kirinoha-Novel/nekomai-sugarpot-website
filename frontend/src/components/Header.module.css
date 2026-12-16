@@ -1,57 +1,11 @@
-/* Menu button and menu (components/Header.tsx).
+/* Menu (components/Header.tsx); its button is CatButton.module.css.
    Figma: "Menu · Fixed" 326:1437, "MenuReveal" 356:117, variants 346:3468.
    The drawing numbers are the design's px, in its 170 by 185 button
    (the variant) and its 147px NEWS. */
 
 .header {
-  /* The button: 88px wide and 24px from the top right, smaller on phones
-     (below); its drawing scaled down to it. */
-  --button-width: 88px;
-  --button-height: calc(var(--button-width) * 185 / 170);
-  --button-inset: 24px;
-
-  /* Figma's "Gentle" spring (mass 1, stiffness 100, damping 15), over the
-     1.02s Figma gives the icon's change. */
-  --gentle: linear(
-    0,
-    0.073,
-    0.234,
-    0.42,
-    0.595,
-    0.741,
-    0.852,
-    0.93,
-    0.981,
-    1.01,
-    1.024,
-    1.028,
-    1.027,
-    1.023,
-    1.017,
-    1.012,
-    1.008,
-    1.005,
-    1.002,
-    1.001,
-    1,
-    0.999,
-    0.999,
-    0.999,
-    1
-  );
-  --gentle-time: 1.02s;
-
   position: relative;
   z-index: var(--layer-menu);
-}
-
-/* phones: up to the design's mobile frame, "Mobile(~500)", so large phones
-   (430px or so) get it too */
-@media (width <= 500px) {
-  .header {
-    --button-width: 64px;
-    --button-inset: 16px;
-  }
 }
 
 /* no scrolling the page behind the open menu */
@@ -59,90 +13,12 @@
   overflow: hidden;
 }
 
-/* ---------- button ---------- */
-
-.button {
-  position: fixed;
-  top: var(--button-inset);
-  right: var(--button-inset);
-  z-index: 1;
-  width: var(--button-width);
-  height: var(--button-height);
-  border: 0;
-  background: none;
-  /* for the focus ring */
-  color: var(--on-orange);
-  cursor: pointer;
-}
-
-.button:focus-visible {
-  outline-offset: 2px;
-  border-radius: 50%;
-}
-
-/* the cat frame */
-.frame {
-  width: 100%;
-  height: 100%;
-}
-
-/* ≡, turning into ×. The bars are 77.39 by 13.5 from x 42.72, 23.68 apart,
-   the middle one centred at y 94.37. The × is centred at y 96.07, its bars
-   79.26 long. --row is a bar's place: -1 top, 0 middle, 1 bottom. */
-.bars {
-  position: absolute;
-  inset: 0;
-  container-type: size;
-}
-
-.bars > span {
-  --row: 0;
-
-  position: absolute;
-  top: calc((94.37 - 13.5 / 2) / 185 * 100%);
-  left: calc(42.72 / 170 * 100%);
-  width: calc(77.39 / 170 * 100%);
-  height: calc(13.5 / 185 * 100%);
-  border-radius: 999px;
-  background: var(--on-orange);
-  translate: 0 calc(var(--row) * 23.68 / 185 * 100cqh);
-  transition:
-    translate var(--gentle-time) var(--gentle),
-    rotate var(--gentle-time) var(--gentle),
-    scale var(--gentle-time) var(--gentle),
-    opacity 0.3s ease;
-}
-
-.bars > span:first-child {
-  --row: -1;
-}
-
-.bars > span:last-child {
-  --row: 1;
-}
-
-/* the outer bars cross at the ×'s centre; the middle one fades */
-.header[data-state='open'] .bars > span {
-  translate: 0 calc((96.07 - 94.37) / 185 * 100cqh);
-  rotate: calc(var(--row) * -45deg);
-  scale: calc(79.26 / 77.39) 1;
-}
-
-.header[data-state='open'] .bars > span:nth-child(2) {
-  opacity: 0;
-}
-
 /* ---------- menu ---------- */
 
 /* Over the whole screen, the links and "coming soon..." in one column in
-   the middle. It spreads from the button's centre as a circle, from 82px
-   across on the 136px design button until it reaches the farthest corner
-   (never further than the screen's diagonal, √2 × 100% for circle()), in
-   0.3s; and shrinks back the same way. */
+   the middle. It spreads from the button as a circle, and shrinks back the
+   same way (global.css's --menu-reveal-*). */
 .menu {
-  --origin: calc(100% - var(--button-inset) - var(--button-width) / 2)
-    calc(var(--button-inset) + var(--button-height) / 2);
-
   position: fixed;
   inset: 0;
   display: grid;
@@ -150,16 +26,16 @@
   justify-items: start;
   overflow: hidden auto;
   background: var(--orange);
-  clip-path: circle(calc(var(--button-width) * 41 / 136) at var(--origin));
+  clip-path: var(--menu-reveal-shut);
   visibility: hidden;
   /* visibility stays visible until the circle has shrunk */
   transition:
-    clip-path 0.3s ease,
-    visibility 0.3s;
+    clip-path var(--menu-reveal-time) ease,
+    visibility var(--menu-reveal-time);
 }
 
 .header[data-state='open'] .menu {
-  clip-path: circle(calc(sqrt(2) * 100%) at var(--origin));
+  clip-path: var(--menu-reveal-open);
   visibility: visible;
 }
 

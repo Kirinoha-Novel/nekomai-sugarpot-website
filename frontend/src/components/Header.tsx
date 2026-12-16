@@ -3,6 +3,7 @@ import catFrame from '../assets/header/cat-frame.svg';
 import { scrollToElement } from '../lib/scroll';
 import { SECTIONS } from '../lib/site';
 import styles from './Header.module.css';
+import catButton from './utils/CatButton.module.css';
 
 // Menu button and menu (Figma: "Menu · Fixed" 326:1437, "MenuReveal" 356:117,
 // variants 346:3468).
@@ -59,14 +60,15 @@ export const Header: FC = () => {
       <button
         ref={buttonRef}
         type="button"
-        className={styles.button}
+        className={catButton.button}
+        data-cross={open ? '' : undefined}
         aria-label={open ? 'メニューを閉じる' : 'メニューを開く'}
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setState(open ? 'closed' : 'open')}
       >
-        <img className={styles.frame} src={catFrame.src} width={catFrame.width} height={catFrame.height} alt="" />
-        <span className={styles.bars} aria-hidden="true">
+        <img className={catButton.frame} src={catFrame.src} width={catFrame.width} height={catFrame.height} alt="" />
+        <span className={catButton.bars} aria-hidden="true">
           <span />
           <span />
           <span />

@@ -37,6 +37,26 @@ img {
   --layer-loader: 1000;
   --layer-cursor: 2147483647;
 
+  /* the cat button at the top right (CatButton.module.css): the menu's,
+     and the MOVIE popup's close button in the same place. 88px wide and
+     24px from the corner, smaller on phones (below); its drawing is 170 by
+     185. */
+  --menu-button-width: 88px;
+  --menu-button-height: calc(var(--menu-button-width) * 185 / 170);
+  --menu-button-inset: 24px;
+
+  /* What the cat button opens (the menu, Header.module.css; the MOVIE
+     popup, movie/VideoPopup.astro) spreads from the button's centre as a
+     circle (clip-path), from 82px across on the 136px design button until
+     it reaches the farthest corner (never further than the screen's
+     diagonal, √2 × 100% for circle()), in 0.3s; and shrinks back the same
+     way. */
+  --menu-button-centre: calc(100% - var(--menu-button-inset) - var(--menu-button-width) / 2)
+    calc(var(--menu-button-inset) + var(--menu-button-height) / 2);
+  --menu-reveal-shut: circle(calc(var(--menu-button-width) * 41 / 136) at var(--menu-button-centre));
+  --menu-reveal-open: circle(calc(sqrt(2) * 100%) at var(--menu-button-centre));
+  --menu-reveal-time: 0.3s;
+
   /* Base text size: 16px (the browser's default, so a reader's own setting
      still counts), 14px on phones. Every other size below is in rem. */
   font-size: 100%;
@@ -74,6 +94,15 @@ img {
   --space-4: calc(5 * var(--space-unit)); /* 40px */
   --space-5: calc(8 * var(--space-unit)); /* 64px */
   --space-6: calc(13 * var(--space-unit)); /* 104px */
+}
+
+/* phones: up to the design's mobile frame, "Mobile(~500)", so large phones
+   (430px or so) get it too */
+@media (width <= 500px) {
+  :root {
+    --menu-button-width: 64px;
+    --menu-button-inset: 16px;
+  }
 }
 
 @media (width < 400px) {
