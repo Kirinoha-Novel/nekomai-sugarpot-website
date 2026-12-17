@@ -87,6 +87,25 @@ nix shell nixpkgs#pngquant nixpkgs#oxipng -c sh -c \
   'pngquant --quality=80-95 --strip --force --ext .png frontend/public/ogp.png && oxipng -o max --strip safe frontend/public/ogp.png'
 ```
 
+## 他社ロゴの使用ルール（フッターの X / GitHub）
+
+フッターのリンク用ロゴ（`src/components/Footer.astro`）は、各社の規約に従って表示している。変更するときはここを確認すること。どちらも `simple-icons` は使わない（GitHub は廃止された旧 Invertocat、X は公式より横幅が約 3% 狭い）。
+
+- **X**: [Brand Quick Guide for External Partners（2023年8月 v1.0）](https://about.x.com/content/dam/about-twitter/x/brand-toolkit/x-brand-guidelines.pdf)
+  - 素材: PDF 9 ページから配布されている `x-logo.zip` の `logo.svg`。パスは無加工のまま、黒地を足して `src/assets/footer/x-logo.svg` にしている。
+  - 色（p.3）: ロゴは黒か白だけ。「黒地に白」か「白地に黒」で置く。オレンジの地に直接は置かない。
+  - 余白（p.3）: ロゴの周りの空きは上下左右とも同じ幅以上。ロゴ 1200×1227 の四方に 200（幅の 1/6、GitHub と同じ）ずつ空けている。
+  - 形（p.3）: 読みやすく、形の一貫性を保つ。外部向けには大きく、はっきり見せる。
+  - 用語（p.7）: Twitter → X、Tweet → post など。
+  - 規約への同意（p.9）: X のブランドを使うと、このガイドラインと X の利用規約に同意したことになる。違反すると使用許可は自動的に失効する。
+- **GitHub**: [Logo ガイドライン](https://brand.github.com/foundations/logo)
+  - 素材: 公式ロゴパッケージ `GitHub_Logos.zip` の `SVG/GitHub_Invertocat_White.svg`。パスは無加工のまま、黒地を足して `src/assets/footer/github-invertocat.svg` にしている。2015〜2025 年版の Invertocat は廃止された。
+  - 色: 白か黒（まれにグレー・緑）だけ。コントラストが足りない地には置かない。白をオレンジ（#ff7f56）に直接置くと対比が 2.49:1 しかないため、X と同じく黒地に白にしている。
+  - 余白: 公式の Clearspace 版（ロゴ幅の約 1/6）以上を取る。それと同じロゴ幅の 1/6（98×96 の四方に 16.33）を空け、X もこれに揃えている。
+  - 禁止: 変形・圧縮・傾け・伸縮、影・グラデーションなどの効果、配色の混在、要素の組み替え、ごちゃついた背景に置くこと。自分のロゴとして使うこと、GitHub との提携や推薦を匂わせること。
+  - 表記: 「GitHub」（G と H が大文字の一語）。
+- どちらも各社の商標。リンクの目印としてだけ使う。
+
 ## 外部素材のクレジット
 
 - フッターのティーポット（`src/assets/footer/teapot.svg`、`/teapot` へのリンク）: [Pinhead Map Icons](https://github.com/waysidemapping/pinhead) の "teapot"、[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)（パブリックドメイン。表記の義務はありませんが出典として記します）。`viewBox` を絵の範囲に切り詰めた以外は手を加えていません。

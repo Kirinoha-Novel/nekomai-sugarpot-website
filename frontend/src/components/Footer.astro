@@ -1,46 +1,62 @@
 ---
 // Footer: an orange band across the whole width, the first view's lace
 // hanging upside down from its top edge. Under it, centred, two rows:
-//   logo | name 🫖                                 one link, to the circle's site,
-//                                                  and a small teapot, to /teapot
+//   logo 🍪                                        one link, to the circle's site,
+//                                                  and a teapot on a cookie, to /teapot
 //   X GitHub  © 2026 name  All rights reserved.
-// The teapot is an easter egg for the curious: a faint outline beside the
-// name, leading to the 418 page. Every other link opens in a
-// new tab. Under the lace the band is a fixed
-// --footer-band-height (global.css) on every screen; phones only get the
-// smaller sizes.
-import { siGithub, siX, type SimpleIcon } from 'simple-icons';
+// The teapot is an easter egg for the curious: a white teapot standing on a
+// cat-shaped chocolate cookie beside the logo, leading to the 418 page.
+// The circle's name is not written beside the logo, which spells it out (it
+// is the logo's alt). Every other link opens in a new tab. Under the lace
+// the band is a fixed --footer-band-height (global.css) on every screen;
+// phones only get the smaller sizes.
+//
+// The X and GitHub logos are their owners' own, white on the black squares
+// their files carry, as their rules ask (README.md lists the rules).
+
+import type { SvgComponent } from 'astro/types';
 // the circle's logo in white, from Figma (346:3540)
 import brandLogo from '../assets/footer/brand-logo.png';
 // "teapot" from Pinhead Map Icons, CC0 (public domain): sourced in the file
 import TeapotIcon from '../assets/footer/teapot.svg';
+// the cat-shaped cookie from Figma (346:3537), its X logo painted out
+import cookie from '../assets/footer/cookie.png';
+// the Invertocat, from GitHub's official logo package: sourced in the file
+import GithubLogo from '../assets/footer/github-invertocat.svg';
+// X's logo on black, from X's official brand toolkit: sourced in the file
+import XLogo from '../assets/footer/x-logo.svg';
 import { CIRCLE, COPYRIGHT_YEAR, X_ACCOUNT } from '../lib/site';
 import Img from './utils/Img.astro';
 import Lace from './utils/Lace.astro';
 
 type Social = {
-  /** read out instead of the icon */
-  label: string;
   href: string;
-  icon: SimpleIcon;
+  /** read out instead of the logo */
+  label: string;
+  Logo: SvgComponent;
 };
 
 const SOCIALS: Social[] = [
-  { label: 'X（旧Twitter）公式アカウント', href: X_ACCOUNT.url, icon: siX },
-  { label: 'GitHub', href: CIRCLE.github, icon: siGithub },
+  { href: X_ACCOUNT.url, label: 'X公式アカウント', Logo: XLogo },
+  { href: CIRCLE.github, label: 'GitHub', Logo: GithubLogo },
 ];
+
+const measures = {
+  // width over height of the cookie
+  '--cookie-ratio': cookie.width / cookie.height,
+};
 ---
 
-<footer class="footer">
+<footer class="footer" style={measures}>
   <Lace flipped />
 
   <div class="body">
     <div class="brand-row">
       <a class="brand" href={CIRCLE.url} target="_blank" rel="noopener">
-        <Img src={brandLogo} alt="" />
-        <span class="name">{CIRCLE.name}</span>
+        <Img src={brandLogo} alt={CIRCLE.name} />
       </a>
       <a class="teapot" href="/teapot" title="418 I'm a teapot">
+        <Img src={cookie} alt="" />
         <TeapotIcon aria-hidden="true" />
         <span class="visually-hidden">418 I'm a teapot</span>
       </a>
@@ -48,12 +64,10 @@ const SOCIALS: Social[] = [
 
     <div class="row">
       <ul class="socials">
-        {SOCIALS.map(({ label, href, icon }) => (
+        {SOCIALS.map(({ href, label, Logo }) => (
           <li>
             <a href={href} target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={icon.path} />
-              </svg>
+              <Logo aria-hidden="true" />
               <span class="visually-hidden">{label}</span>
             </a>
           </li>
@@ -68,27 +82,24 @@ const SOCIALS: Social[] = [
 
 <style>
   /* Spacing and text come from global.css's scales, in rem, so on phones
-     they shrink with the base size; only the logo needs its own size there. */
+     they shrink with the base size; the logo and the cookie also get their
+     own sizes there. */
   .footer {
-    --logo-width: 128px;
-    /* round the bar between the logo and the name */
-    --brand-gap: var(--space-3);
-    /* the icons: X, GitHub, and the teapot */
-    --icon-size: 2rem;
-    /* round the teapot, as round the other icons */
-    --teapot-padding: var(--space-1);
+    --logo-width: 160px;
+    /* the cookie under the teapot */
+    --cookie-height: 5rem;
+    /* X's and GitHub's black squares: the logos in them about 2rem */
+    --social-size: 2.5rem;
 
     background: var(--orange);
     color: var(--on-orange);
   }
 
-  /* phones: small enough, and close enough together, for logo | name and
-     the teapot to stay on one line at 320px */
+  /* phones: smaller, so the second row has room */
   @media (width < 400px) {
     .footer {
-      --logo-width: 80px;
-      --brand-gap: var(--space-2);
-      --teapot-padding: 0px;
+      --logo-width: 112px;
+      --cookie-height: 4rem;
     }
   }
 
@@ -117,54 +128,49 @@ const SOCIALS: Social[] = [
     border-radius: 8px;
   }
 
-  /* ---------- logo | name ---------- */
-  .brand {
+  /* ---------- logo and cookie ---------- */
+  .brand-row {
     display: flex;
     align-items: center;
-    gap: var(--brand-gap);
+    gap: var(--space-3);
   }
 
   .brand img {
     width: var(--logo-width);
   }
 
-  /* The teapot beside the name, centred on its line like the logo. It is
-     wide and low, so it is as tall as the other icons are square (its
-     viewBox is cropped to the drawing), and wider. Pointed at, it fades
-     like every link and tips to pour (its spout is on the right). */
-  /* As wide as what is in it: on phones that is wider than the band's
-     padding leaves, and it spills into the padding evenly on both sides
-     rather than squeezing the teapot out. */
-  .brand-row {
-    display: flex;
-    align-items: center;
-    width: max-content;
-  }
-
+  /* The cookie beside the logo, centred on it, with --space-1 round it as
+     round the other icons, and the teapot in the middle of its chocolate, as
+     wide as the X it once held (its viewBox is cropped to the drawing).
+     Pointed at, both fade like every link and the teapot tips to pour (its
+     spout is on the right).
+     One grid cell holds both, as wide as the cookie, so the teapot's width
+     can be a share of it (sized from what is in it, the cell would count
+     the SVG's default 300px). */
   .teapot {
     display: grid;
-    padding: var(--teapot-padding);
+    grid-template-columns: calc(var(--cookie-ratio) * var(--cookie-height));
+    padding: var(--space-1);
+  }
+
+  /* one on the other */
+  .teapot > * {
+    grid-area: 1 / 1;
+  }
+
+  .teapot img {
+    width: 100%;
   }
 
   .teapot svg {
-    width: auto;
-    height: var(--icon-size);
+    place-self: center;
+    width: 45%;
+    height: auto;
     transition: rotate 0.3s ease;
   }
 
   .teapot:is(:hover, :focus-visible) svg {
     rotate: 25deg;
-  }
-
-  /* the bar is the name's left border, as tall as its line (48px, on the
-     4px grid: about twice the text) */
-  .name {
-    padding-inline-start: var(--brand-gap);
-    border-inline-start: 2px solid;
-    font-size: var(--font-size-5);
-    line-height: calc(12 * var(--line-unit));
-    letter-spacing: 0.08em;
-    white-space: nowrap;
   }
 
   /* ---------- icons and copyright ---------- */
@@ -191,10 +197,11 @@ const SOCIALS: Social[] = [
     padding: var(--space-1);
   }
 
+  /* The logos keep their own colours (see the top): no currentColor.
+     Their squares are not quite square; the height is the size. */
   .socials svg {
-    width: var(--icon-size);
-    height: var(--icon-size);
-    fill: currentColor;
+    width: auto;
+    height: var(--social-size);
   }
 
   /* The only place it may break is the en space before "All rights
