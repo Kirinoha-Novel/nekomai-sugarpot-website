@@ -1,19 +1,19 @@
 ---
 // The key visual, right under the first view: the B2 poster as wide as the
-// screen, so it is taller than the screen, as teaser sites show theirs.
+// screen, so on a computer it is taller than the screen, as teaser sites
+// show theirs.
 //
-// It opens out of a circle as the page scrolls (CSS scroll-driven
-// animation, no script). The section is the poster plus --reveal of extra
-// scroll, over which the poster is held (position: sticky) with its top at
-// the screen's top:
-//   1. the section comes up from below the first view: a circle of the
-//      poster shows, centred where the screen's centre will be once it is
-//      held, and starts to widen;
-//   2. held, the circle keeps widening until it reaches the screen's
-//      corners: the top of the poster has been seen whole;
-//   3. let go, the rest of the poster scrolls by, uncovered.
-// So the circle always opens fully before any of the poster leaves the
-// screen; --reveal sets how slowly it does.
+// It opens out of a circle (CSS scroll-driven animation, no script). The
+// stage is at least the screen's size, the poster centred in it, and the
+// circle is centred on the stage's first screenful:
+//   1. the stage comes up from below the first view with the circle of
+//      the poster on it, as it is;
+//   2. once the stage fills the screen (the circle at the screen's centre),
+//      it stops there (position: sticky), and the scroll widens the circle
+//      instead, over --reveal, until it reaches the corners of what shows
+//      of the poster;
+//   3. then the page scrolls on: the rest of a tall poster scrolls by,
+//      uncovered.
 //
 // Without scroll-driven animations, or with reduced motion, the poster is
 // simply shown.
@@ -35,12 +35,19 @@ const measures = {
   <h2 id={headingId} class="visually-hidden">
     {KEY_VISUAL.heading}
   </h2>
-  <div class="poster">
+  <div class="stage">
     <Image src={poster} alt={KEY_VISUAL.alt} widths={[960, 1440, 1920, 2400]} sizes="100vw" loading="lazy" />
   </div>
 </section>
 
 <style>
+  /* at least a screenful, the poster in the middle */
+  .stage {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+  }
+
   img {
     width: 100%;
   }
@@ -48,55 +55,51 @@ const measures = {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       section {
-        /* how far the page scrolls while the poster is held */
+        /* how far the page scrolls while the stage is held */
         --reveal: 100svh;
-        /* where the poster is held: at the top, or centred if shorter */
-        --hold-top: max(0px, 50svh - 50vw * var(--poster-ratio));
         /* the circle at first, and once it reaches the corners of what
-           shows of the held poster */
-        --circle-start: 18vmin;
+           shows of the poster while held (all of it, if it is shorter
+           than the screen) */
+        --circle-start: 20vmin;
         --circle-end: hypot(50vw, min(50svh, 50vw * var(--poster-ratio)));
 
         view-timeline: --key-visual block;
       }
 
-      /* the extra scroll the poster is held over */
+      /* the extra scroll the stage is held over */
       section::after {
         content: '';
         display: block;
         height: var(--reveal);
       }
 
-      .poster {
+      .stage {
         position: sticky;
-        top: var(--hold-top);
+        top: 0;
         animation: open-circle linear both;
         animation-timeline: --key-visual;
-        /* from the section's top entering at the bottom of the screen, to
-           the poster being let go: --reveal past the section's top
-           reaching the top, less the held poster's gap above it */
-        animation-range: cover 0% contain calc(var(--reveal) - var(--hold-top));
+        /* from the stage filling the screen to its being let go */
+        animation-range: contain 0% contain var(--reveal);
       }
     }
   }
 
-  /* The circle is centred on the screen's centre as it is while the poster
-     is held: half a screen below the poster's top, or the poster's centre
-     if it is the shorter. Once it reaches the corners of
-     what shows it jumps, out of sight, to cover the whole poster (150% of its
+  /* The circle is centred on the stage's first screenful: the screen's
+     centre while the stage is held. Once it reaches the corners of what
+     shows it jumps, out of sight, to cover the whole stage (150% of its
      diagonal over √2 is more than any corner's distance), for what
      scrolls in below. */
   @keyframes open-circle {
     from {
-      clip-path: circle(var(--circle-start) at 50% min(50svh, 50%));
+      clip-path: circle(var(--circle-start) at 50% 50svh);
     }
 
     99.9% {
-      clip-path: circle(var(--circle-end) at 50% min(50svh, 50%));
+      clip-path: circle(var(--circle-end) at 50% 50svh);
     }
 
     to {
-      clip-path: circle(150% at 50% min(50svh, 50%));
+      clip-path: circle(150% at 50% 50svh);
     }
   }
 </style>
