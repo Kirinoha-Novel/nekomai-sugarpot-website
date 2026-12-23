@@ -43,7 +43,7 @@ const SOCIALS: Social[] = [
 
 const measures = {
   // width over height of the cookie
-  '--cookie-ratio': cookie.width / cookie.height,
+  '--cookie-aspect': cookie.width / cookie.height,
 };
 ---
 
@@ -149,7 +149,7 @@ const measures = {
      the SVG's default 300px). */
   .teapot {
     display: grid;
-    grid-template-columns: calc(var(--cookie-ratio) * var(--cookie-height));
+    grid-template-columns: calc(var(--cookie-aspect) * var(--cookie-height));
     padding: var(--space-1);
   }
 

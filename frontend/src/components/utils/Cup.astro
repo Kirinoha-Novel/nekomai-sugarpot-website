@@ -45,19 +45,19 @@ type Props = {
 const { id, label } = Astro.props;
 
 const WRITING = [
-  { id: `${id}-label`, text: label, size: LABEL_SIZE, path: LABEL_PATH },
-  { id: `${id}-shop-name`, text: SHOP_NAME, size: SHOP_NAME_SIZE, path: SHOP_NAME_PATH },
+  { pathId: `${id}-label`, text: label, size: LABEL_SIZE, path: LABEL_PATH },
+  { pathId: `${id}-shop-name`, text: SHOP_NAME, size: SHOP_NAME_SIZE, path: SHOP_NAME_PATH },
 ];
 ---
 
 <svg class="cup" viewBox="-50 -50 100 100" aria-hidden="true">
   <circle class="saucer" r={SAUCER_RADIUS} stroke-width={SAUCER_WIDTH} />
   <circle class="well" r={WELL_RADIUS} stroke-width={WELL_WIDTH} />
-  {WRITING.map(({ id, text, size, path }) => (
+  {WRITING.map(({ pathId, text, size, path }) => (
     <>
-      <path id={id} d={path} fill="none" />
+      <path id={pathId} d={path} fill="none" />
       <text class="writing" font-size={size}>
-        <textPath href={`#${id}`} startOffset="50%">
+        <textPath href={`#${pathId}`} startOffset="50%">
           {text}
         </textPath>
       </text>

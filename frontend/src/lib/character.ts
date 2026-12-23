@@ -11,7 +11,7 @@ export { MODEL_URL, WASM_URL };
 export const IDLE_CLIP = 'Idle';
 
 /**
- * The key visual the model was cut out of is 1920x1080 world units, centred on
+ * The picture the model was cut out of is 1920x1080 world units, centred on
  * the origin (Y-up).
  */
 export const PICTURE_WIDTH = 1920;

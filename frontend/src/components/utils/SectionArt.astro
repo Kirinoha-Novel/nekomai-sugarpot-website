@@ -8,31 +8,27 @@
 // and browsers sometimes paint it before they are ready and never repaint
 // (the blackboard went missing from NEWS).
 //
-// The <section> holds the gap above the picture: the menu scrolls to its
+// The section holds the gap above the picture: the menu scrolls to its
 // top, so the gap shows as breathing room over the picture.
 
-import type { Section } from '../../lib/site';
+import type { MenuSection } from '../../lib/site';
 import Img from './Img.astro';
+import Section from './Section.astro';
 
-// id: the anchor the menu links to. heading: read out only, as the visible
-// heading is part of the picture.
-type Props = {
+// id: the anchor the menu links to; heading: the sign in the picture, read out.
+type Props = MenuSection & {
   picture: ImageMetadata;
-} & Section;
+};
 
 const { id, heading, picture } = Astro.props;
-const headingId = `${id}-heading`;
 ---
 
-<section id={id} aria-labelledby={headingId}>
-  <h2 id={headingId} class="visually-hidden">
-    {heading}
-  </h2>
+<Section id={id} heading={heading}>
   <div class="picture">
     <Img src={picture} alt="" loading="lazy" decoding="async" />
     <slot />
   </div>
-</section>
+</Section>
 
 <style>
   section {

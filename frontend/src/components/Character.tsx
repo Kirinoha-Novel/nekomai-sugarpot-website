@@ -52,7 +52,7 @@ const draw = async (canvas: HTMLCanvasElement, forehead: HTMLElement, signal: Ab
  * `data-drawn` once her first frame is on screen, for the page to put away
  * the still that stands in for her until then (FirstView.astro).
  */
-export const KeyVisualCharacter: FC = () => {
+export const Character: FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const foreheadRef = useRef<HTMLDivElement>(null);
   const [drawn, setDrawn] = useState(false);

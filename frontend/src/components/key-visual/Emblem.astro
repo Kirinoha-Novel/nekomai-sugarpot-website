@@ -1,18 +1,30 @@
 ---
 // "Key Visual" printed round the key visual's first circle, as a saucer's
 // rim is, under a fan of three rays, \|/. Ink edged in white by the
-// parent's --edge-width (KeyVisual.astro); it fills the box the parent
-// sizes and places for it.
+// parent's --edge-width (KeyVisual.astro).
 //
-// In the viewBox the circle's radius is 60 (the parent sizes it to that):
-// the words go along a circle of 68 round it, over 120° centred on 12
+// Its box is the circle's: the parent sizes and places it on the circle,
+// and it draws round it, outside the box (overflow: visible). The words go
+// along a circle a little wider, over RIM_SPAN degrees centred on 12
 // o'clock, with the rays over them; all of it turned 45° to the upper right.
 import EdgedLines from '../utils/EdgedLines.astro';
+
+// in the viewBox's units, which the rays and the stylesheet are drawn in
+const CIRCLE_RADIUS = 60;
+const RIM_RADIUS = 68;
+const RIM_SPAN = 120;
+
+// the rim's ends, either side of 12 o'clock
+const half = ((RIM_SPAN / 2) * Math.PI) / 180;
+const endX = RIM_RADIUS * Math.sin(half);
+const endY = -RIM_RADIUS * Math.cos(half);
+const rim = `M ${-endX} ${endY} A ${RIM_RADIUS} ${RIM_RADIUS} 0 0 1 ${endX} ${endY}`;
+const viewBox = [-CIRCLE_RADIUS, -CIRCLE_RADIUS, 2 * CIRCLE_RADIUS, 2 * CIRCLE_RADIUS].join(' ');
 ---
 
-<svg viewBox="-100 -100 200 200" aria-hidden="true">
+<svg viewBox={viewBox} aria-hidden="true">
   <g transform="rotate(45)">
-    <path id="key-visual-rim" d="M -58.89 -34 A 68 68 0 0 1 58.89 -34" fill="none" />
+    <path id="key-visual-rim" d={rim} fill="none" />
     <text>
       <textPath href="#key-visual-rim" startOffset="50%" text-anchor="middle">
         Key Visual

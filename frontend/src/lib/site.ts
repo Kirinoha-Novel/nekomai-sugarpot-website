@@ -60,7 +60,7 @@ export const SECTIONS = {
   movie: { id: 'movie', heading: 'MOVIE' },
 } as const;
 
-export type Section = (typeof SECTIONS)[keyof typeof SECTIONS];
+export type MenuSection = (typeof SECTIONS)[keyof typeof SECTIONS];
 
 /**
  * The key visual's section, right under the first view

@@ -1,4 +1,4 @@
-// Traces where her head is in the key visual, for the mask of the frame in
+// Traces where her head is in the picture, for the mask of the frame in
 // front of her in the first view (see FirstView.astro). Run in a browser on
 // the dev server by head-mask.sh, whenever the model changes.
 //

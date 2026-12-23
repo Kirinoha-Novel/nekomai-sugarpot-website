@@ -41,8 +41,7 @@ import poster from '../assets/key-visual/poster.webp';
 import { KEY_VISUAL } from '../lib/site';
 import Emblem from './key-visual/Emblem.astro';
 import ScrollDown from './key-visual/ScrollDown.astro';
-
-const headingId = `${KEY_VISUAL.id}-heading`;
+import Section from './utils/Section.astro';
 
 // the widest the poster is drawn, in pixels
 const POSTER_MAX_WIDTH = 1440;
@@ -54,10 +53,7 @@ const measures = {
 };
 ---
 
-<section id={KEY_VISUAL.id} aria-labelledby={headingId} style={measures}>
-  <h2 id={headingId} class="visually-hidden">
-    {KEY_VISUAL.heading}
-  </h2>
+<Section id={KEY_VISUAL.id} heading={KEY_VISUAL.heading} style={measures}>
   <div class="stage wallpaper">
     <div class="marks">
       <div class="emblem-spot">
@@ -77,7 +73,7 @@ const measures = {
       />
     </div>
   </div>
-</section>
+</Section>
 
 <style>
   /* 100cqw is the page's width: <main> is a container named page
@@ -175,15 +171,18 @@ const measures = {
         left: 50%;
       }
 
-      /* its viewBox is 200 wide, the circle's radius 60 in it */
+      /* the circle's box (Emblem.astro draws round it) */
       .emblem-spot {
         top: var(--circle-y);
-        width: calc(var(--circle-start) * 200 / 60);
+        width: calc(2 * var(--circle-start));
         translate: -50% -50%;
       }
 
+      /* as wide as its words, even where wider than the half of the stage
+         right of the middle, so it is centred all the same */
       .scroll-down-spot {
         top: calc(var(--circle-y) + var(--circle-start) + var(--space-2));
+        width: max-content;
         translate: -50% 0;
       }
     }

@@ -21,7 +21,7 @@ import still from '../assets/models/nekomai.still.webp';
 import tagline from '../assets/first-view/tagline.svg';
 import { FACE, FOREHEAD, PICTURE_HEIGHT, PICTURE_WIDTH } from '../lib/character';
 import { RELEASE, SITE_NAME, TAGLINE } from '../lib/site';
-import { KeyVisualCharacter } from './KeyVisualCharacter.tsx';
+import { Character } from './Character.tsx';
 import Img from './utils/Img.astro';
 import Lace from './utils/Lace.astro';
 import PictureFrame from './utils/PictureFrame.astro';
@@ -77,7 +77,7 @@ const measures = {
   <div class="character" data-cursor-off>
     <div class="stage">
       <Image class="still" src={still} alt="" widths={[960, 1440, 1920]} sizes={stillSizes} loading="eager" />
-      <KeyVisualCharacter client:load />
+      <Character client:load />
     </div>
     <div class="stage in-front">
       <div class="upright">
