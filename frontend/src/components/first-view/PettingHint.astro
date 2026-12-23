@@ -8,7 +8,8 @@
 // It comes in a little after her first frame is on screen, and goes once
 // she has been petted, for the rest of the visit (sessionStorage). Not shown
 // when the reader asks for less motion, as she cannot be petted then.
-import Hand from '@lucide/astro/icons/hand';
+// "hand-back-right" from Material Design Icons, Apache 2.0: sourced in the file
+import Hand from '../../assets/first-view/hand.svg';
 
 /** How long it waits after her first frame before coming in (s). */
 const DELAY = 1.2;
@@ -74,11 +75,15 @@ const measures = { '--hint-delay': DELAY };
     width: var(--size);
     height: var(--size);
     margin: calc(var(--size) / -2);
-    color: var(--ink);
-    fill: #fff;
-    stroke-width: 1.75;
+    /* white, edged in ink (a hard shadow each way), so it shows on her
+       dark hair, with a soft shadow under it */
+    --edge: 1.5px;
+
+    color: #fff;
     rotate: calc(-1 * (var(--forehead-angle) * 1deg + var(--turn)));
-    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+    filter: drop-shadow(var(--edge) 0 0 var(--ink)) drop-shadow(calc(-1 * var(--edge)) 0 0 var(--ink))
+      drop-shadow(0 var(--edge) 0 var(--ink)) drop-shadow(0 calc(-1 * var(--edge)) 0 var(--ink))
+      drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
     animation: pet 2.4s ease-in-out infinite;
   }
 

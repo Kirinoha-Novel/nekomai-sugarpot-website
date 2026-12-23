@@ -109,3 +109,4 @@ nix shell nixpkgs#pngquant nixpkgs#oxipng -c sh -c \
 ## 外部素材のクレジット
 
 - フッターのティーポット（`src/assets/footer/teapot.svg`、`/teapot` へのリンク）: [Pinhead Map Icons](https://github.com/waysidemapping/pinhead) の "teapot"、[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)（パブリックドメイン。表記の義務はありませんが出典として記します）。`viewBox` を絵の範囲に切り詰めた以外は手を加えていません。
+- ファーストビューの撫でる案内の手（`src/assets/first-view/hand.svg`）: [Material Design Icons](https://pictogrammers.com/library/mdi/)（Pictogrammers）の "hand-back-right"、[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)。大きさの属性を外した以外は手を加えていません。
