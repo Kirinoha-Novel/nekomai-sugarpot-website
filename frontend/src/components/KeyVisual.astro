@@ -8,14 +8,17 @@
 // stop it show barely its top 40% at a time on a 2560px screen.)
 //
 // It opens out of a circle (CSS scroll-driven animation, no script). The
-// stage is at least the screen's size, the poster centred in it, and the
-// circle is centred on the stage's first screenful:
+// stage is at least the screen's size, the poster at its top, and the
+// circle is centred on the middle of what shows of the poster once the
+// poster's top is at the screen's top: the screen's centre, or the
+// poster's own if it is shorter than the screen (phones; the poster is the
+// screen's width times its height over width high):
 //   1. the stage comes up from below the first view with the circle of
 //      the poster on it, as it is;
-//   2. once the stage fills the screen (the circle at the screen's centre),
-//      it stops there (position: sticky), and the scroll widens the circle
-//      instead, over --reveal, until it reaches the corners of what shows
-//      of the poster;
+//   2. once the poster's top reaches the screen's top, the stage stops
+//      there (position: sticky), and the scroll widens the circle instead,
+//      over --reveal, until it reaches the corners of what shows of the
+//      poster;
 //   3. then the page scrolls on: the rest of a tall poster scrolls by,
 //      uncovered.
 //
@@ -79,7 +82,8 @@ const measures = {
     container: key-visual / inline-size;
   }
 
-  /* at least a screenful, the poster in the middle */
+  /* at least a screenful (so its own wallpaper is all that shows round
+     the poster while it is held), the poster at the top in the middle */
   .stage,
   section::after {
     --poster-width: min(100cqw, var(--poster-max-width) * 1px);
@@ -87,7 +91,7 @@ const measures = {
 
   .stage {
     display: grid;
-    place-items: center;
+    place-items: start center;
     min-height: 100svh;
   }
 
@@ -117,14 +121,15 @@ const measures = {
       /* Worked out under the section, where 100cqw is its width. */
       .stage,
       section::after {
-        /* The circle: at first, and once it reaches the corners of what
-           shows of the poster while held (all of it, if it is shorter
-           than the screen). Its centre is the screen's while the stage is
-           held: half a screen down the stage, which is half a screen below
-           the poster's top, or the poster's centre if it is the shorter. */
+        /* The circle's centre, down from the poster's top (and the
+           stage's): the middle of what shows of the poster while held,
+           half a screen down, or half the poster if it is shorter. */
+        --circle-y: min(50svh, var(--poster-width) * var(--poster-ratio) / 2);
+        --circle-centre: 50% var(--circle-y);
+        /* The circle at first, and once it reaches the corners of what
+           shows of the poster while held. */
         --circle-start: 20vmin;
-        --circle-end: hypot(var(--poster-width) / 2, min(50svh, var(--poster-width) / 2 * var(--poster-ratio)));
-        --circle-centre: 50% min(50svh, 50%);
+        --circle-end: hypot(var(--poster-width) / 2, var(--circle-y));
         /* How far the page scrolls while the stage is held: a screenful,
            rounded up to whole tiles of the wallpaper (global.css). */
         --reveal: round(
@@ -149,7 +154,7 @@ const measures = {
       .poster {
         animation: open-circle linear both;
         animation-timeline: --key-visual;
-        /* from the stage filling the screen to its being let go */
+        /* from the poster's top reaching the screen's top to its being let go */
         animation-range: contain 0% contain var(--reveal);
       }
 
@@ -164,7 +169,7 @@ const measures = {
       /* its viewBox is 200 wide, the circle's radius 60 in it */
       .marks > :global(.emblem) {
         position: absolute;
-        top: 50svh;
+        top: var(--circle-y);
         left: 50%;
         width: calc(var(--circle-start) * 200 / 60);
         translate: -50% -50%;
@@ -172,7 +177,7 @@ const measures = {
 
       .marks > :global(.scroll-down) {
         position: absolute;
-        top: calc(50svh + var(--circle-start) + var(--space-2));
+        top: calc(var(--circle-y) + var(--circle-start) + var(--space-2));
         left: 50%;
         translate: -50% 0;
       }
