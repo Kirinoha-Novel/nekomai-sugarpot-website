@@ -151,7 +151,12 @@ const measures = {
       }
 
       .poster {
-        animation: open-circle linear both;
+        /* Longhands: the build's minifier folds a shorthand and a timeline
+           into one animation shorthand, which takes no timeline, and the
+           browser drops it whole. */
+        animation-name: open-circle;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: --key-visual;
         /* from the poster's top reaching the screen's top to its being let go */
         animation-range: contain 0% contain var(--reveal);
