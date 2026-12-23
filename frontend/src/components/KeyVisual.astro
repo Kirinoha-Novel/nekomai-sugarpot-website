@@ -151,9 +151,10 @@ const measures = {
       }
 
       .poster {
-        /* Longhands: the build's minifier folds a shorthand and a timeline
-           into one animation shorthand, which takes no timeline, and the
-           browser drops it whole. */
+        /* Longhands: the build's CSS minifier (Lightning CSS, Vite's
+           default) folds a shorthand and a timeline into one animation
+           shorthand, which takes no timeline, and the browser drops it
+           whole. */
         animation-name: open-circle;
         animation-timing-function: linear;
         animation-fill-mode: both;
