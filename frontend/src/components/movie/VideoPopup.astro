@@ -131,7 +131,7 @@ embed.searchParams.set('autoplay', '1');
           },
           { signal: abort.signal }
         );
-        setTimeout(done, BARS_TIMEOUT);
+        window.setTimeout(done, BARS_TIMEOUT);
       });
 
     // Shut as the menu does: stop the video, shrink the sheet into the cat

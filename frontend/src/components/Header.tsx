@@ -50,7 +50,7 @@ export const Header: FC = () => {
     if (!target) return;
     event.preventDefault();
     setState('left');
-    history.replaceState(null, '', `#${id}`);
+    window.history.replaceState(null, '', `#${id}`);
     scrollToElement(target, SCROLL_DURATION);
   };
 

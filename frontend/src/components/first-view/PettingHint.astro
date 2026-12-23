@@ -194,14 +194,14 @@ const measures = { '--hint-delay': DELAY };
   // with every page, as nothing is remembered.
   const remembered = (): boolean => {
     try {
-      return sessionStorage.getItem(PETTED) !== null;
+      return window.sessionStorage.getItem(PETTED) !== null;
     } catch {
       return false;
     }
   };
   const remember = (): void => {
     try {
-      sessionStorage.setItem(PETTED, '');
+      window.sessionStorage.setItem(PETTED, '');
     } catch {
       // nothing to keep it in
     }

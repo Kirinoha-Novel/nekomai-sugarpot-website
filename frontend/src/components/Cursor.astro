@@ -109,7 +109,7 @@ import Maid from './utils/Maid.astro';
   // Clickable is whatever shows the pointing hand: links, and the controls
   // the site styles with cursor: pointer.
   const isClickable = (target: EventTarget | null): boolean =>
-    target instanceof Element && getComputedStyle(target).cursor === 'pointer';
+    target instanceof Element && window.getComputedStyle(target).cursor === 'pointer';
 
   const root = document.querySelector<HTMLElement>('[data-cursor]');
 
@@ -144,12 +144,12 @@ import Maid from './utils/Maid.astro';
       x = stepSpring(SPRING_FREQUENCY, x, goal.x, dt);
       y = stepSpring(SPRING_FREQUENCY, y, goal.y, dt);
       render();
-      frame = atRest(x, goal.x) && atRest(y, goal.y) ? 0 : requestAnimationFrame(tick);
+      frame = atRest(x, goal.x) && atRest(y, goal.y) ? 0 : window.requestAnimationFrame(tick);
     };
 
     /** Put the maid straight in her place, without the spring. */
     const snap = (): void => {
-      cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(frame);
       frame = 0;
       const goal = target();
       x = { position: goal.x, velocity: 0 };
@@ -161,8 +161,8 @@ import Maid from './utils/Maid.astro';
     const follow = (): void => {
       if (prefersReducedMotion()) snap();
       else if (!frame) {
-        last = performance.now();
-        frame = requestAnimationFrame(tick);
+        last = window.performance.now();
+        frame = window.requestAnimationFrame(tick);
       }
     };
 
@@ -229,7 +229,7 @@ import Maid from './utils/Maid.astro';
       enter(document.elementFromPoint(pointer.x, pointer.y));
       follow();
     };
-    addEventListener('scroll', reread, { passive: true });
+    window.addEventListener('scroll', reread, { passive: true });
     new MutationObserver(reread).observe(document.body, {
       subtree: true,
       attributeFilter: ['data-cursor-off'],
@@ -238,10 +238,10 @@ import Maid from './utils/Maid.astro';
     document.addEventListener('pointerdown', (event) => {
       if (event.pointerType === 'mouse') root.setAttribute('data-pressed', '');
     });
-    addEventListener('pointerup', () => root.removeAttribute('data-pressed'));
+    window.addEventListener('pointerup', () => root.removeAttribute('data-pressed'));
 
     // out of the window, or the window loses focus: hidden until the next move
     document.documentElement.addEventListener('pointerleave', hide);
-    addEventListener('blur', hide);
+    window.addEventListener('blur', hide);
   }
 </script>

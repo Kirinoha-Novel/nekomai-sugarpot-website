@@ -110,7 +110,7 @@ export const animate = (player: Player, forehead: HTMLElement): (() => void) => 
       springs = undefined;
       idle();
     } else {
-      frame = requestAnimationFrame(tick);
+      frame = window.requestAnimationFrame(tick);
     }
   };
 
@@ -130,7 +130,7 @@ export const animate = (player: Player, forehead: HTMLElement): (() => void) => 
       player.stop();
       player.setBlinking(false);
       then = event.timeStamp;
-      frame = requestAnimationFrame(tick);
+      frame = window.requestAnimationFrame(tick);
     }
   };
   const onMove = ({ offsetX }: PointerEvent) => {
@@ -151,6 +151,6 @@ export const animate = (player: Player, forehead: HTMLElement): (() => void) => 
   forehead.addEventListener('lostpointercapture', onEnd, { signal });
   return () => {
     listening.abort();
-    cancelAnimationFrame(frame);
+    window.cancelAnimationFrame(frame);
   };
 };

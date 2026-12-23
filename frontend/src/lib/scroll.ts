@@ -21,11 +21,11 @@ export const scrollToElement = (target: Element, duration: number): void => {
     return;
   }
 
-  const start = performance.now();
+  const start = window.performance.now();
   const step = (now: number): void => {
     const t = Math.min((now - start) / duration, 1);
     jumpTo(from + (to - from) * easeInOut(t));
-    if (t < 1) requestAnimationFrame(step);
+    if (t < 1) window.requestAnimationFrame(step);
   };
-  requestAnimationFrame(step);
+  window.requestAnimationFrame(step);
 };
