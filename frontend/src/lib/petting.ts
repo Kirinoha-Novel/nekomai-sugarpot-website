@@ -70,7 +70,8 @@ const pettedPose = (pull: number, seconds: number): Pose => ({
  * Plays her idle motion, and lets the pointer pet her over `forehead`, an
  * element laid over her forehead whose width runs across her face (see
  * FOREHEAD in lib/character.ts). It is marked data-petting while she is
- * petted. Returns what stops it listening.
+ * petted, for the page to go by (the closed hand in FirstView.astro, and
+ * first-view/PettingHint.astro). Returns what stops it listening.
  */
 export const animate = (player: Player, forehead: HTMLElement): (() => void) => {
   const valueOf = (param: Param) => player.paramValue(param) ?? 0;

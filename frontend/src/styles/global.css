@@ -26,7 +26,8 @@ img {
   /* the footer's band under its lace (Footer.astro), the same on every
      screen; the error pages leave room for it (ErrorLayout.astro) */
   --footer-band-height: 204px;
-  /* text on white: the error pages' words */
+  /* text and marks on white: the error pages' words, the key visual's marks
+     (key-visual/), and the petting hint (first-view/PettingHint.astro) */
   --ink: #6b4a3a;
 
   /* ---- stacking ----

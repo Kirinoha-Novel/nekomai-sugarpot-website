@@ -18,18 +18,20 @@
 src/
 ├── pages/          index（トップ）、404 / 500 / teapot（エラーページ）、robots.txt と manifest.json の生成
 ├── layouts/        Layout（<head> 一式）、ErrorLayout（エラーページ共通）
-├── components/     ページの各部分（Header / FirstView / News / Movie / Footer / Cursor / Loader / TeaCup）
-│   └── utils/      それらの部品（額縁、レース、セクションの絵、メイドの画像、カップ）
+├── components/     ページの各部分（Header / FirstView / Character / KeyVisual / News / Movie / Footer / Cursor / Loader / TeaCup）
+│   ├── first-view/ ファーストビューの部品（なでる案内）
+│   ├── key-visual/ キービジュアルの部品（Key Visual の印字、SCROLL DOWN）
+│   ├── movie/      MOVIE の部品（再生マーク、動画のポップアップ）
+│   └── utils/      ページをまたぐ部品（額縁、レース、セクションと見出し、セクションの絵、メイドの画像、カップ、白縁の線、猫ボタン）
 ├── lib/
-│   ├── site.ts     サイト名（と別名）・説明・キャッチコピー・テーマ色・著作権表示の年・サークルと X のリンク・セクションの id
+│   ├── site.ts     サイト名（と別名）・説明・キャッチコピー・テーマ色・著作権表示の年・サークルと X のリンク・セクションの id・動画
 │   ├── news.ts     NEWS の項目
 │   ├── character.ts  catchlight のキャラクター（モデルの読み込みと画角）
 │   ├── petting.ts  キャラクターの待機モーションとなでる動き
-│   ├── loading.ts  キャラクターの描画完了をローディング画面に知らせる
 │   ├── scroll.ts   時間を指定したスクロール（メニュー用）
 │   ├── spring.ts   減衰ばね（カーソルのメイド、なでる動き）
 │   ├── cup.ts      上から見たカップとソーサーの寸法（MOVIE の再生マーク、418 の紅茶）
-│   ├── math.ts / time.ts  clamp / sleep
+│   ├── math.ts / time.ts  clamp / sleep・nextFrame
 │   └── motion.ts   「視差効果を減らす」設定の判定
 ├── styles/global.css  色・文字サイズ・行の高さ・余白のスケール、重なり順、壁紙
 └── assets/         画像とモデル（素材の出どころは ../figma/README.md）
@@ -71,7 +73,7 @@ nix shell nixpkgs#pngquant nixpkgs#oxipng -c sh -c \
 
 ## OGP 画像
 
-`public/ogp.png`（1200×630）はトップページのファーストビューのスクリーンショットです。デザインが変わったら、dev サーバーを起動した状態で、リポジトリのルートから撮り直します。ローディング画面が消えるのを待ち、右上のメニューボタンは隠して撮ります。キャラクターは瞬きするので、数枚撮って目が開いているものを選んでください。
+`public/ogp.png`（1200×630）はトップページのファーストビューのスクリーンショットです。デザインが変わったら、dev サーバーを起動した状態で、リポジトリのルートから撮り直します。ローディング画面が消えるのを待ち、右上のメニューボタンとなでる案内（手と吹き出し）は隠して撮ります。キャラクターは瞬きするので、数枚撮って目が開いているものを選んでください。
 
 ```sh
 nix develop -c sh -c '
@@ -79,7 +81,7 @@ export AGENT_BROWSER_SESSION=ogp AGENT_BROWSER_EXECUTABLE_PATH=/run/current-syst
 agent-browser set viewport 1200 630
 agent-browser open http://localhost:4321/
 agent-browser wait 8000
-agent-browser eval "document.querySelector(\"astro-dev-toolbar\")?.remove(); document.querySelector(\"[class*=header]\")?.style.setProperty(\"display\", \"none\")"
+agent-browser eval "document.querySelector(\"astro-dev-toolbar\")?.remove(); document.querySelector(\"[class*=header]\")?.style.setProperty(\"display\", \"none\"); document.querySelector(\"[data-petting-hint]\")?.style.setProperty(\"display\", \"none\")"
 for i in 1 2 3 4; do agent-browser screenshot /tmp/ogp-$i.png; agent-browser wait 1300; done
 agent-browser close'
 # 選んだものを public/ogp.png に置き、アイコンと同じく圧縮する
