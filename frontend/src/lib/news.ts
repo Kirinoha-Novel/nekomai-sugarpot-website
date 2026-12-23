@@ -1,26 +1,22 @@
 // The NEWS list.
 
+import { SITE_NAME } from './site';
+
 export type NewsEntry = {
   date: string;
   title: string;
-  /** the page the entry is about */
+  /** the page the entry is about: a path on this site, or another site's URL */
   url: string;
   /** a few more lines, shown when the entry is opened */
   detail?: string;
 };
 
 // newest first: add new items to the top
-// TODO: placeholder items copied from Figma — replace with real news before release
 export const NEWS_ENTRIES: NewsEntry[] = [
   {
-    date: '202X.MM.DD',
-    title: 'DL Site販売開始のお知らせ',
-    url: 'https://example.com/news/6',
-    detail: 'DL Siteにて販売を開始しました。体験版もあわせて公開しています。',
+    date: '2027.01.09',
+    title: `「${SITE_NAME}」公式HP公開！`,
+    url: '/',
+    detail: `きりのはのべる2nd Project「${SITE_NAME}」の公式HPを公開しました！今後の続報を是非お待ちください。`,
   },
-  { date: '202X.MM.DD', title: 'COMITIA1XX 参加報告', url: 'https://example.com/news/5' },
-  { date: '202X.MM.DD', title: 'COMITIA1XX 出展のお知らせ', url: 'https://example.com/news/4' },
-  { date: '202X.MM.DD', title: 'スーパーゲ制デー 発表しました', url: 'https://example.com/news/3' },
-  { date: '202X.MM.DD', title: '告知ムービー公開', url: 'https://example.com/news/2' },
-  { date: '202X.MM.DD', title: 'ティザーサイト公開', url: 'https://example.com/news/1' },
 ];

@@ -24,7 +24,8 @@ import SectionArt from './utils/SectionArt.astro';
           </summary>
           <div class="body">
             {detail && <p>{detail}</p>}
-            <a href={url} target="_blank" rel="noopener">
+            {/* another site's page opens in a new tab; this site's, in place */}
+            <a href={url} {...(URL.canParse(url) && { target: '_blank', rel: 'noopener' })}>
               詳しく見る
             </a>
           </div>
@@ -69,8 +70,7 @@ import SectionArt from './utils/SectionArt.astro';
      The text grows with the board, in steps of the type scale; the date,
      and the detail and link of an opened entry, are a step smaller than the
      title (--small-size, on --small-line).
-     The columns: date | title | ▼. YYYY.MM.DD (and the 202X.MM.DD
-     placeholders) are 5.4 times the date's size wide. */
+     The columns: date | title | ▼. YYYY.MM.DD dates are 5.4 times the date's size wide. */
   li {
     --small-size: var(--font-size-10);
     --small-line: calc(5 * var(--line-unit));
