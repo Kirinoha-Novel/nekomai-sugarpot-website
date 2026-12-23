@@ -179,7 +179,9 @@ const measures = { '--hint-delay': DELAY };
   const hint = document.querySelector<HTMLElement>('[data-petting-hint]');
 
   if (hint) {
-    const done = (): void => hint.toggleAttribute('data-done', true);
+    const done = (): void => {
+      hint.toggleAttribute('data-done', true);
+    };
     if (sessionStorage.getItem(KEY)) done();
     // her forehead is drawn by Character.tsx; a press on it is a pet
     document.addEventListener('pointerdown', (event) => {
