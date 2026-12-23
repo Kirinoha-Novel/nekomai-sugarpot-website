@@ -63,6 +63,17 @@ export const SECTIONS = {
 export type Section = (typeof SECTIONS)[keyof typeof SECTIONS];
 
 /**
+ * The key visual's section, right under the first view
+ * (components/KeyVisual.astro). It is not in the menu: it is the first
+ * thing under the first view, a scroll away.
+ */
+export const KEY_VISUAL = {
+  id: 'key-visual',
+  heading: 'KEY VISUAL',
+  alt: `${SITE_NAME} キービジュアル`,
+} as const;
+
+/**
  * The video in the MOVIE section, on YouTube. It plays in YouTube's own
  * player, in a popup over the page (components/movie/VideoPopup.astro):
  * YouTube does not allow decorating its player, so the framed screen only

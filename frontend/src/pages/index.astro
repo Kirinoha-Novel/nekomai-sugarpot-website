@@ -1,6 +1,7 @@
 ---
 import { Header } from '../components/Header.tsx';
 import FirstView from '../components/FirstView.astro';
+import KeyVisual from '../components/KeyVisual.astro';
 import News from '../components/News.astro';
 import Movie from '../components/Movie.astro';
 import Footer from '../components/Footer.astro';
@@ -13,6 +14,7 @@ import Loader from '../components/Loader.astro';
   <Header client:load />
   <FirstView />
   <main class="wallpaper">
+    <KeyVisual />
     <News />
     <Movie />
   </main>
