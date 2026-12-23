@@ -8,6 +8,7 @@
 // It comes in a little after her first frame is on screen, and goes once
 // she has been petted, for the rest of the visit (sessionStorage). Not shown
 // when the reader asks for less motion, as she cannot be petted then.
+//
 // "hand-back-right" from Material Design Icons, Apache 2.0: sourced in the file
 import Hand from '../../assets/first-view/hand.svg';
 
@@ -27,11 +28,15 @@ const measures = { '--hint-delay': DELAY };
 </div>
 
 <style>
-  /* a point: her forehead's centre. The hand is --size square, and strokes
-     --reach either way. */
+  /* A point: her forehead's centre. The hand is --size square, and strokes
+     --reach either way, twice every --beat; the bubble bobs to the same
+     beat. --line is the width of the bubble's border and of the hand's
+     edge's. */
   .hint {
     --size: clamp(36px, var(--forehead-height) * var(--picture-scale) * 0.45, 72px);
     --reach: calc(var(--forehead-width) * var(--picture-scale) / 4);
+    --beat: 2.4s;
+    --line: 3px;
 
     display: none;
     position: absolute;
@@ -70,21 +75,21 @@ const measures = { '--hint-delay': DELAY };
     rotate: calc(var(--forehead-angle) * 1deg);
   }
 
+  /* White, edged in ink (a hard shadow each way, half of --line), so it
+     shows on her dark hair, with a soft shadow under it. */
   .hand {
+    --edge: calc(var(--line) / 2);
+
     display: block;
     width: var(--size);
     height: var(--size);
     margin: calc(var(--size) / -2);
-    /* white, edged in ink (a hard shadow each way), so it shows on her
-       dark hair, with a soft shadow under it */
-    --edge: 1.5px;
-
     color: #fff;
     rotate: calc(-1 * (var(--forehead-angle) * 1deg + var(--turn)));
     filter: drop-shadow(var(--edge) 0 0 var(--ink)) drop-shadow(calc(-1 * var(--edge)) 0 0 var(--ink))
       drop-shadow(0 var(--edge) 0 var(--ink)) drop-shadow(0 calc(-1 * var(--edge)) 0 var(--ink))
       drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
-    animation: pet 2.4s ease-in-out infinite;
+    animation: pet var(--beat) ease-in-out infinite;
   }
 
   /* two strokes, then a rest */
@@ -117,15 +122,16 @@ const measures = { '--hint-delay': DELAY };
     bottom: var(--size);
     width: max-content;
     padding: var(--space-1) var(--space-2);
-    border: 3px solid var(--orange);
+    border: var(--line) solid var(--orange);
     border-radius: 999px;
     background: #fff;
     color: var(--ink);
     font-size: var(--font-size-9);
     line-height: calc(5 * var(--line-unit));
-    animation: bob 2.4s ease-in-out infinite;
+    animation: bob var(--beat) ease-in-out infinite;
   }
 
+  /* the tail: a square's corner, edged as the bubble is */
   .bubble::after {
     content: '';
     position: absolute;
@@ -134,7 +140,7 @@ const measures = { '--hint-delay': DELAY };
     width: 12px;
     height: 12px;
     border: solid var(--orange);
-    border-width: 0 3px 3px 0;
+    border-width: 0 var(--line) var(--line) 0;
     background: #fff;
     translate: 0 -50%;
     rotate: 45deg;
@@ -149,6 +155,7 @@ const measures = { '--hint-delay': DELAY };
       right: calc(var(--size) / 2 + var(--space-1));
       bottom: auto;
       top: 0;
+      /* centred on the hand (transform, as translate is the bob's) */
       transform: translateY(-50%);
     }
 
@@ -180,18 +187,38 @@ const measures = { '--hint-delay': DELAY };
 </style>
 
 <script>
-  const KEY = 'petted';
-  const hint = document.querySelector<HTMLElement>('[data-petting-hint]');
+  /** Marks the visit once she has been petted. */
+  const PETTED = 'petted';
 
+  // Storage may be turned off, when it throws: the hint then comes back
+  // with every page, as nothing is remembered.
+  const remembered = (): boolean => {
+    try {
+      return sessionStorage.getItem(PETTED) !== null;
+    } catch {
+      return false;
+    }
+  };
+  const remember = (): void => {
+    try {
+      sessionStorage.setItem(PETTED, '');
+    } catch {
+      // nothing to keep it in
+    }
+  };
+
+  const hint = document.querySelector<HTMLElement>('[data-petting-hint]');
   if (hint) {
     const done = (): void => {
       hint.toggleAttribute('data-done', true);
     };
-    if (sessionStorage.getItem(KEY)) done();
-    // her forehead is drawn by Character.tsx; a press on it is a pet
-    document.addEventListener('pointerdown', (event) => {
-      if (!(event.target instanceof Element) || !event.target.closest('.forehead')) return;
-      sessionStorage.setItem(KEY, '1');
+    if (remembered()) done();
+    // A pet begins by capturing the pointer on her forehead, which is
+    // marked data-petting while it lasts (lib/petting.ts). The browser
+    // also captures a finger on whatever it touches, hence the mark.
+    document.addEventListener('gotpointercapture', (event) => {
+      if (!(event.target instanceof Element) || !event.target.hasAttribute('data-petting')) return;
+      remember();
       done();
     });
   }

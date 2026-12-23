@@ -385,11 +385,6 @@ const measures = {
     pointer-events: none;
   }
 
-  /* Over the frame, and letting the pointer through to her forehead. */
-  .hint-layer {
-    pointer-events: none;
-  }
-
   /* The frame itself, the size of the first view, stays upright and where it
      belongs: centred on the stage's centre, turned back, then moved to the
      first view's centre. */
@@ -400,6 +395,14 @@ const measures = {
     width: 100cqw;
     height: 100cqh;
     transform: translate(-50%, -50%) rotate(calc(-1 * var(--turn))) translateY(calc(50cqh - var(--centre-y)));
+  }
+
+  /* ---------- hint ---------- */
+  /* Over the frame in front of her, in the picture's terms as she is
+     (first-view/PettingHint.astro), and letting the pointer through to
+     her forehead. */
+  .hint-layer {
+    pointer-events: none;
   }
 
   /* ---------- ribbon ---------- */
