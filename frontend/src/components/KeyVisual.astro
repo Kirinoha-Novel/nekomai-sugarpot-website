@@ -15,6 +15,11 @@
 //   3. then the page scrolls on: the rest of a tall poster scrolls by,
 //      uncovered.
 //
+// The stage carries the page's wallpaper itself, so that what shows round
+// the circle stays still with it. Held, it falls behind the page's own
+// wallpaper by the distance it is held over, so that distance is rounded up
+// to whole tiles of the wallpaper, and the two still meet seamlessly.
+//
 // Without scroll-driven animations, or with reduced motion, the poster is
 // simply shown.
 import { Image } from 'astro:assets';
@@ -35,8 +40,10 @@ const measures = {
   <h2 id={headingId} class="visually-hidden">
     {KEY_VISUAL.heading}
   </h2>
-  <div class="stage">
-    <Image src={poster} alt={KEY_VISUAL.alt} widths={[960, 1440, 1920, 2400]} sizes="100vw" loading="lazy" />
+  <div class="stage wallpaper">
+    <div class="poster">
+      <Image src={poster} alt={KEY_VISUAL.alt} widths={[960, 1440, 1920, 2400]} sizes="100vw" loading="lazy" />
+    </div>
   </div>
 </section>
 
@@ -48,6 +55,7 @@ const measures = {
     min-height: 100svh;
   }
 
+  .poster,
   img {
     width: 100%;
   }
@@ -55,15 +63,31 @@ const measures = {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       section {
-        /* how far the page scrolls while the stage is held */
-        --reveal: 100svh;
+        /* the page's width, for the wallpaper's tile (below) */
+        container-type: inline-size;
+        view-timeline: --key-visual block;
+      }
+
+      /* How far the page scrolls while the stage is held: a screenful,
+         rounded up to whole tiles of the wallpaper. A tile is as in
+         .wallpaper (global.css): min(41.6%, 512px) of the page's width
+         wide, at wallpaper.svg's 798.26 by 642.73. */
+      .stage,
+      section::after {
+        --reveal: round(up, 100svh, min(41.6cqw, 512px) * 642.73 / 798.26);
+      }
+
+      .poster {
         /* the circle at first, and once it reaches the corners of what
            shows of the poster while held (all of it, if it is shorter
            than the screen) */
         --circle-start: 20vmin;
         --circle-end: hypot(50vw, min(50svh, 50vw * var(--poster-ratio)));
 
-        view-timeline: --key-visual block;
+        animation: open-circle linear both;
+        animation-timeline: --key-visual;
+        /* from the stage filling the screen to its being let go */
+        animation-range: contain 0% contain var(--reveal);
       }
 
       /* the extra scroll the stage is held over */
@@ -76,30 +100,28 @@ const measures = {
       .stage {
         position: sticky;
         top: 0;
-        animation: open-circle linear both;
-        animation-timeline: --key-visual;
-        /* from the stage filling the screen to its being let go */
-        animation-range: contain 0% contain var(--reveal);
       }
     }
   }
 
-  /* The circle is centred on the stage's first screenful: the screen's
-     centre while the stage is held. Once it reaches the corners of what
-     shows it jumps, out of sight, to cover the whole stage (150% of its
+  /* The circle is centred on the stage's first screenful, the screen's
+     centre while the stage is held: half a screen below the poster's top,
+     or the poster's centre if it is the shorter. Once it reaches the
+     corners of what shows it jumps, out of sight, to cover the whole
+     poster (150% of its
      diagonal over √2 is more than any corner's distance), for what
      scrolls in below. */
   @keyframes open-circle {
     from {
-      clip-path: circle(var(--circle-start) at 50% 50svh);
+      clip-path: circle(var(--circle-start) at 50% min(50svh, 50%));
     }
 
     99.9% {
-      clip-path: circle(var(--circle-end) at 50% 50svh);
+      clip-path: circle(var(--circle-end) at 50% min(50svh, 50%));
     }
 
     to {
-      clip-path: circle(150% at 50% 50svh);
+      clip-path: circle(150% at 50% min(50svh, 50%));
     }
   }
 </style>

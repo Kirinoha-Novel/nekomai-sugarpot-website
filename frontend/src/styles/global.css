@@ -126,8 +126,10 @@ body {
   outline-offset: 4px;
 }
 
-/* cat faces and paw prints repeated on white: behind the top page's NEWS
-   and MOVIE (index.astro), and the error pages (ErrorLayout.astro) */
+/* cat faces and paw prints repeated on white: behind the top page's
+   sections (index.astro; the key visual's stage carries its own, which
+   KeyVisual.astro keeps in step with this tile), and the error pages
+   (ErrorLayout.astro) */
 .wallpaper {
   background: #fff url('../assets/wallpaper.svg') 0 0 / min(41.6%, 512px) auto;
 }
