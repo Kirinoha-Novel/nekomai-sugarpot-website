@@ -1,7 +1,11 @@
 ---
 // The key visual, right under the first view: the B2 poster as wide as the
 // screen, so on a computer it is taller than the screen, as teaser sites
-// show theirs.
+// show theirs; but no wider than 1920px, with the wallpaper either side on
+// wider screens. (Of the teaser sites surveyed that show a portrait key
+// visual larger than the screen, two stop it at 1920px, the usual design
+// width and this site's Figma frame; those that never stop it show barely
+// its top 40% at a time on a 2560px screen.)
 //
 // It opens out of a circle (CSS scroll-driven animation, no script). The
 // stage is at least the screen's size, the poster centred in it, and the
@@ -30,9 +34,14 @@ import { KEY_VISUAL } from '../lib/site';
 
 const headingId = `${KEY_VISUAL.id}-heading`;
 
+// the widest the poster is drawn
+const POSTER_MAX_WIDTH = 1920;
+
 const measures = {
   // height over width of the poster
   '--poster-ratio': poster.height / poster.width,
+  // in pixels
+  '--poster-max-width': POSTER_MAX_WIDTH,
 };
 ---
 
@@ -42,7 +51,13 @@ const measures = {
   </h2>
   <div class="stage wallpaper">
     <div class="poster">
-      <Image src={poster} alt={KEY_VISUAL.alt} widths={[960, 1440, 1920, 2400]} sizes="100vw" loading="lazy" />
+      <Image
+        src={poster}
+        alt={KEY_VISUAL.alt}
+        widths={[960, 1440, 1920, 2400]}
+        sizes={`min(100vw, ${POSTER_MAX_WIDTH}px)`}
+        loading="lazy"
+      />
     </div>
   </div>
 </section>
@@ -55,7 +70,10 @@ const measures = {
     min-height: 100svh;
   }
 
-  .poster,
+  .poster {
+    width: min(100%, var(--poster-max-width) * 1px);
+  }
+
   img {
     width: 100%;
   }
@@ -82,7 +100,8 @@ const measures = {
            shows of the poster while held (all of it, if it is shorter
            than the screen) */
         --circle-start: 20vmin;
-        --circle-end: hypot(50vw, min(50svh, 50vw * var(--poster-ratio)));
+        --poster-width: min(100cqw, var(--poster-max-width) * 1px);
+        --circle-end: hypot(var(--poster-width) / 2, min(50svh, var(--poster-width) / 2 * var(--poster-ratio)));
 
         animation: open-circle linear both;
         animation-timeline: --key-visual;
