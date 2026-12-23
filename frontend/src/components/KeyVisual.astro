@@ -25,8 +25,9 @@
 // to whole tiles of the wallpaper, and the two still meet seamlessly.
 //
 // Round the first circle, on the stage, so the poster covers them as the
-// circle widens: SCROLL DOWN under it, and "Key Visual" along its upper
-// right, as a saucer's rim is printed, under a burst of three rays.
+// circle widens: "Key Visual" along its upper right, as a saucer's rim is
+// printed (key-visual/Emblem.astro), and SCROLL DOWN under it
+// (key-visual/ScrollDown.astro).
 //
 // Without scroll-driven animations, or with reduced motion, the poster is
 // simply shown, without those marks.
@@ -35,16 +36,17 @@ import { Image } from 'astro:assets';
 // with the real poster when it is ready (TODO.md)
 import poster from '../assets/key-visual/poster.webp';
 import { KEY_VISUAL } from '../lib/site';
+import Emblem from './key-visual/Emblem.astro';
+import ScrollDown from './key-visual/ScrollDown.astro';
 
 const headingId = `${KEY_VISUAL.id}-heading`;
 
-// the widest the poster is drawn
+// the widest the poster is drawn, in pixels
 const POSTER_MAX_WIDTH = 1440;
 
 const measures = {
   // height over width of the poster
   '--poster-ratio': poster.height / poster.width,
-  // in pixels
   '--poster-max-width': POSTER_MAX_WIDTH,
 };
 ---
@@ -54,42 +56,9 @@ const measures = {
     {KEY_VISUAL.heading}
   </h2>
   <div class="stage wallpaper">
-    <!-- In units of the first circle's radius (60): "Key Visual" along a
-         circle of 68 round it, 120° of it centred on 12 o'clock, with three
-         rays over it at 12 o'clock fanning out, \|/; all of it turned 45° to
-         the upper right. -->
-    <svg class="emblem" viewBox="-100 -100 200 200" aria-hidden="true">
-      <g transform="rotate(45)">
-        <path id="key-visual-rim" d="M -58.89 -34 A 68 68 0 0 1 58.89 -34" fill="none" />
-        <text>
-          <textPath href="#key-visual-rim" startOffset="50%" text-anchor="middle">
-            Key Visual
-          </textPath>
-        </text>
-        <defs>
-          <g id="key-visual-rays">
-            <line x1="-5" y1="-86" x2="-9" y2="-92" />
-            <line x1="0" y1="-87" x2="0" y2="-95" />
-            <line x1="5" y1="-86" x2="9" y2="-92" />
-          </g>
-        </defs>
-        <use class="edge" href="#key-visual-rays" />
-        <use class="ink" href="#key-visual-rays" />
-      </g>
-    </svg>
-    <div class="scroll-down" aria-hidden="true">
-      SCROLL DOWN
-      <svg viewBox="0 0 24 36">
-        <defs>
-          <g id="scroll-down-chevrons">
-            <polyline points="4,4 12,10 20,4" />
-            <polyline points="4,16 12,22 20,16" />
-            <polyline points="4,28 12,34 20,28" />
-          </g>
-        </defs>
-        <use class="edge" href="#scroll-down-chevrons" />
-        <use class="ink" href="#scroll-down-chevrons" />
-      </svg>
+    <div class="marks">
+      <Emblem />
+      <ScrollDown />
     </div>
     <div class="poster">
       <Image
@@ -104,7 +73,18 @@ const measures = {
 </section>
 
 <style>
+  /* the page's width, for the poster's (below), the wallpaper's tile and
+     the size of SCROLL DOWN */
+  section {
+    container: key-visual / inline-size;
+  }
+
   /* at least a screenful, the poster in the middle */
+  .stage,
+  section::after {
+    --poster-width: min(100cqw, var(--poster-max-width) * 1px);
+  }
+
   .stage {
     display: grid;
     place-items: center;
@@ -112,137 +92,46 @@ const measures = {
   }
 
   .poster {
-    /* over the marks below */
+    /* over the marks */
     position: relative;
-    width: min(100%, var(--poster-max-width) * 1px);
-  }
-
-  /* ---------- marks round the first circle ---------- */
-  /* Only with the circle; centred on it: half a screen down the stage. Ink
-     on the wallpaper, every letter and line edged in white to read over it:
-     a white stroke 3 wider under each, as a fifth of the letters' size round
-     them. The lines are drawn twice (<use>), the edge under the ink. */
-  .emblem,
-  .scroll-down {
-    display: none;
-    position: absolute;
-    left: 50%;
-    color: var(--ink);
-  }
-
-  .emblem {
-    /* the viewBox is 200 wide, the circle's radius 60 */
-    top: 50svh;
-    width: calc(var(--circle-start) * 200 / 60);
-    translate: -50% -50%;
-    overflow: visible;
-  }
-
-  .emblem text {
-    font-size: 15px;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    fill: currentColor;
-    stroke: #fff;
-    stroke-width: 3px;
-    stroke-linejoin: round;
-    paint-order: stroke;
-  }
-
-  .emblem use {
-    --ink-width: 2px;
-  }
-
-  .scroll-down use {
-    --ink-width: 3px;
-  }
-
-  .ink {
-    stroke: currentColor;
-    stroke-width: var(--ink-width);
-  }
-
-  .edge {
-    stroke: #fff;
-    stroke-width: calc(var(--ink-width) + 3px);
-  }
-
-  .emblem use,
-  .scroll-down use {
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .scroll-down {
-    top: calc(50svh + var(--circle-start) + var(--space-2));
-    display: none;
-    translate: -50% 0;
-    font-size: var(--font-size-9);
-    font-weight: 900;
-    letter-spacing: 0.2em;
-    line-height: 1;
-    -webkit-text-stroke: 0.2em #fff;
-    paint-order: stroke fill;
-    white-space: nowrap;
-  }
-
-  /* As large as a NEWS entry's title (News.astro), which steps up with the
-     list's width: at 420px and 600px. The list is 72.7% of the NEWS
-     picture, which is 90% of the page up to 900px, so those are pages of
-     642px and 917px. */
-  @container key-visual (width >= 642px) {
-    .scroll-down {
-      font-size: var(--font-size-6);
-    }
-  }
-
-  @container key-visual (width >= 917px) {
-    .scroll-down {
-      font-size: var(--font-size-4);
-    }
-  }
-
-  .scroll-down svg {
-    width: 1.5em;
-    margin: var(--space-1) auto 0;
-    overflow: visible;
-    fill: none;
+    width: var(--poster-width);
   }
 
   img {
     width: 100%;
   }
 
+  /* over the whole stage, under the poster; only with the circle */
+  .marks {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       section {
-        /* the circle at first */
-        --circle-start: 20vmin;
-        /* the page's width, for the wallpaper's tile (below) and the size
-           of SCROLL DOWN (above) */
-        container: key-visual / inline-size;
         view-timeline: --key-visual block;
       }
 
-      /* How far the page scrolls while the stage is held: a screenful,
-         rounded up to whole tiles of the wallpaper. A tile is as in
-         .wallpaper (global.css): min(41.6%, 512px) of the page's width
-         wide, at wallpaper.svg's 798.26 by 642.73. */
+      /* Worked out under the section, where 100cqw is its width. */
       .stage,
       section::after {
-        --reveal: round(up, 100svh, min(41.6cqw, 512px) * 642.73 / 798.26);
-      }
-
-      .poster {
-        /* the circle once it reaches the corners of what shows of the
-           poster while held (all of it, if it is shorter than the screen) */
-        --poster-width: min(100cqw, var(--poster-max-width) * 1px);
+        /* The circle: at first, and once it reaches the corners of what
+           shows of the poster while held (all of it, if it is shorter
+           than the screen). Its centre is the screen's while the stage is
+           held: half a screen down the stage, which is half a screen below
+           the poster's top, or the poster's centre if it is the shorter. */
+        --circle-start: 20vmin;
         --circle-end: hypot(var(--poster-width) / 2, min(50svh, var(--poster-width) / 2 * var(--poster-ratio)));
-
-        animation: open-circle linear both;
-        animation-timeline: --key-visual;
-        /* from the stage filling the screen to its being let go */
-        animation-range: contain 0% contain var(--reveal);
+        --circle-centre: 50% min(50svh, 50%);
+        /* How far the page scrolls while the stage is held: a screenful,
+           rounded up to whole tiles of the wallpaper (global.css). */
+        --reveal: round(
+          up,
+          100svh,
+          min(var(--wallpaper-share) * 100cqw, var(--wallpaper-max-width)) * var(--wallpaper-ratio)
+        );
       }
 
       /* the extra scroll the stage is held over */
@@ -257,31 +146,53 @@ const measures = {
         top: 0;
       }
 
-      .emblem,
-      .scroll-down {
+      .poster {
+        animation: open-circle linear both;
+        animation-timeline: --key-visual;
+        /* from the stage filling the screen to its being let go */
+        animation-range: contain 0% contain var(--reveal);
+      }
+
+      /* Round the first circle, centred on it; the marks' lines are edged
+         in white by this much (in their own drawings' units). */
+      .marks {
+        --edge-width: 3px;
+
         display: block;
+      }
+
+      /* its viewBox is 200 wide, the circle's radius 60 in it */
+      .marks > :global(.emblem) {
+        position: absolute;
+        top: 50svh;
+        left: 50%;
+        width: calc(var(--circle-start) * 200 / 60);
+        translate: -50% -50%;
+      }
+
+      .marks > :global(.scroll-down) {
+        position: absolute;
+        top: calc(50svh + var(--circle-start) + var(--space-2));
+        left: 50%;
+        translate: -50% 0;
       }
     }
   }
 
-  /* The circle is centred on the stage's first screenful, the screen's
-     centre while the stage is held: half a screen below the poster's top,
-     or the poster's centre if it is the shorter. Once it reaches the
-     corners of what shows it jumps, out of sight, to cover the whole
-     poster (150% of its
-     diagonal over √2 is more than any corner's distance), for what
-     scrolls in below. */
+  /* Once the circle reaches the corners of what shows, it jumps, out of
+     sight, to cover the whole poster (150% of its diagonal over √2 is more
+     than any corner's distance), for what scrolls in below. */
   @keyframes open-circle {
     from {
-      clip-path: circle(var(--circle-start) at 50% min(50svh, 50%));
+      clip-path: circle(var(--circle-start) at var(--circle-centre));
     }
 
     99.9% {
-      clip-path: circle(var(--circle-end) at 50% min(50svh, 50%));
+      clip-path: circle(var(--circle-end) at var(--circle-centre));
     }
 
     to {
-      clip-path: circle(150% at 50% min(50svh, 50%));
+      clip-path: circle(150% at var(--circle-centre));
     }
   }
 </style>

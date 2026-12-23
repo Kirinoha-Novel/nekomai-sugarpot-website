@@ -129,9 +129,17 @@ body {
 /* cat faces and paw prints repeated on white: behind the top page's
    sections (index.astro; the key visual's stage carries its own, which
    KeyVisual.astro keeps in step with this tile), and the error pages
-   (ErrorLayout.astro) */
+   (ErrorLayout.astro). A tile is --wallpaper-share of the element's width,
+   at most --wallpaper-max-width, at wallpaper.svg's 798.26 by 642.73. */
+:root {
+  --wallpaper-share: 0.416;
+  --wallpaper-max-width: 512px;
+  --wallpaper-ratio: calc(642.73 / 798.26);
+}
+
 .wallpaper {
-  background: #fff url('../assets/wallpaper.svg') 0 0 / min(41.6%, 512px) auto;
+  background: #fff url('../assets/wallpaper.svg') 0 0 / min(var(--wallpaper-share) * 100%, var(--wallpaper-max-width))
+    auto;
 }
 
 /* hidden from view but still read by screen readers */
