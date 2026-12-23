@@ -76,23 +76,17 @@ const measures = {
 </section>
 
 <style>
-  /* the page's width, for the poster's (below), the wallpaper's tile and
-     the size of SCROLL DOWN */
+  /* 100cqw is the page's width: <main> is a container named page
+     (index.astro) */
   section {
-    container: key-visual / inline-size;
-  }
-
-  /* at least a screenful (so its own wallpaper is all that shows round
-     the poster while it is held), the poster at the top in the middle */
-  .stage,
-  section::after {
     --poster-width: min(100cqw, var(--poster-max-width) * 1px);
+    --poster-height: calc(var(--poster-width) * var(--poster-ratio));
   }
 
+  /* the poster at the top in the middle */
   .stage {
     display: grid;
     place-items: start center;
-    min-height: 100svh;
   }
 
   .poster {
@@ -115,16 +109,10 @@ const measures = {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       section {
-        view-timeline: --key-visual block;
-      }
-
-      /* Worked out under the section, where 100cqw is its width. */
-      .stage,
-      section::after {
         /* The circle's centre, down from the poster's top (and the
            stage's): the middle of what shows of the poster while held,
            half a screen down, or half the poster if it is shorter. */
-        --circle-y: min(50svh, var(--poster-width) * var(--poster-ratio) / 2);
+        --circle-y: min(50svh, var(--poster-height) / 2);
         --circle-centre: 50% var(--circle-y);
         /* The circle at first, and once it reaches the corners of what
            shows of the poster while held. */
@@ -137,6 +125,14 @@ const measures = {
           100svh,
           min(var(--wallpaper-share) * 100cqw, var(--wallpaper-max-width)) * var(--wallpaper-ratio)
         );
+        /* what the stage has under a poster shorter than the screen */
+        --spare: max(0px, 100svh - var(--poster-height));
+
+        view-timeline: --key-visual block;
+        /* Once let go, what follows comes as close to the poster as it
+           does on a screen the poster is taller than: over the stage's
+           spare height (index.astro draws it over the stage). */
+        margin-bottom: calc(-1 * var(--spare));
       }
 
       /* the extra scroll the stage is held over */
@@ -146,9 +142,12 @@ const measures = {
         height: var(--reveal);
       }
 
+      /* At least a screenful, so that its own wallpaper is all that shows
+         round the poster while it is held. */
       .stage {
         position: sticky;
         top: 0;
+        min-height: 100svh;
       }
 
       .poster {

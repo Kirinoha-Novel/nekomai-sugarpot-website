@@ -22,8 +22,17 @@ import Loader from '../components/Loader.astro';
 </Layout>
 
 <style>
-  /* each section keeps the gap above itself; the last gap is here */
+  /* each section keeps the gap above itself; the last gap is here. A
+     container named page, for sizes that go by the page's width
+     (KeyVisual.astro). */
   main {
+    container: page / inline-size;
     padding-bottom: var(--space-6);
+  }
+
+  /* Each section drawn over the one before: NEWS comes up over the key
+     visual's stage where it is taller than the poster (KeyVisual.astro). */
+  main > :global(*) {
+    position: relative;
   }
 </style>

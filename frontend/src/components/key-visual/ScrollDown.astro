@@ -7,7 +7,7 @@
 // As large as a NEWS entry's title (News.astro), which steps up with the
 // list's width at 420px and 600px. The list is 72.7% of the NEWS picture,
 // which is 90% of the page up to 900px, so those are pages of 642px and
-// 917px: the parent is a container named key-visual as wide as the page.
+// 917px: <main> is a container named page (index.astro).
 ---
 
 <div class="scroll-down" aria-hidden="true">
@@ -39,13 +39,13 @@
     white-space: nowrap;
   }
 
-  @container key-visual (width >= 642px) {
+  @container page (width >= 642px) {
     .scroll-down {
       font-size: var(--font-size-6);
     }
   }
 
-  @container key-visual (width >= 917px) {
+  @container page (width >= 917px) {
     .scroll-down {
       font-size: var(--font-size-4);
     }
