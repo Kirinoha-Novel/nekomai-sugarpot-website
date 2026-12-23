@@ -213,4 +213,14 @@ const measures = {
     text-align: center;
     word-break: keep-all;
   }
+
+  /* The band's height holds the copyright on one line only. On one line it
+     is 375px wide at this size, so with --space-3 either side it needs a
+     424px screen; from 400px (under that, the phones' smaller sizes fit),
+     it is a step smaller (328px) until then. */
+  @media (400px <= width < 424px) {
+    .copyright {
+      font-size: var(--font-size-8);
+    }
+  }
 </style>
