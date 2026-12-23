@@ -9,6 +9,8 @@
 //              and her forehead, to pet her by (lib/petting.ts); until it has
 //              drawn, a still of its first frame in its place
 //   frame      the same frame, minus her head
+//   hint       a hand stroking her forehead and a bubble, telling the
+//              reader she can be petted, until she is
 //   ribbon     on the middle of the bottom edge
 //   lace
 //   title      the logo (the page's heading), the tagline and the release date
@@ -22,6 +24,7 @@ import tagline from '../assets/first-view/tagline.svg';
 import { FACE, FOREHEAD, PICTURE_HEIGHT, PICTURE_WIDTH } from '../lib/character';
 import { RELEASE, SITE_NAME, TAGLINE } from '../lib/site';
 import { Character } from './Character.tsx';
+import PettingHint from './first-view/PettingHint.astro';
 import Img from './utils/Img.astro';
 import Lace from './utils/Lace.astro';
 import PictureFrame from './utils/PictureFrame.astro';
@@ -83,6 +86,9 @@ const measures = {
       <div class="upright">
         <PictureFrame />
       </div>
+    </div>
+    <div class="stage hint-layer">
+      <PettingHint />
     </div>
   </div>
 
@@ -376,6 +382,11 @@ const measures = {
      behind shows instead, under her. */
   .in-front {
     mask: url('../assets/models/nekomai.head.png') left top / cover no-repeat;
+    pointer-events: none;
+  }
+
+  /* Over the frame, and letting the pointer through to her forehead. */
+  .hint-layer {
     pointer-events: none;
   }
 
