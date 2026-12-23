@@ -1,0 +1,42 @@
+---
+// Lines in an <svg> (the slot), drawn in ink with a white edge round them:
+// twice, the edge under the ink, each a <use> of the one drawing. The ink
+// is the text's colour; the edge is wider than it by --edge-width (from
+// the parent), half of that each side. Both in the SVG's own units.
+type Props = {
+  // the drawing's id, unique on the page
+  id: string;
+  // the ink's width, in the SVG's units
+  inkWidth: number;
+};
+
+const { id, inkWidth } = Astro.props;
+---
+
+<g style={{ '--ink-width': inkWidth }}>
+  <defs>
+    <g id={id}>
+      <slot />
+    </g>
+  </defs>
+  <use class="edge" href={`#${id}`} />
+  <use class="ink" href={`#${id}`} />
+</g>
+
+<style>
+  use {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ink {
+    stroke: currentColor;
+    stroke-width: calc(var(--ink-width) * 1px);
+  }
+
+  .edge {
+    stroke: #fff;
+    stroke-width: calc(var(--ink-width) * 1px + var(--edge-width));
+  }
+</style>

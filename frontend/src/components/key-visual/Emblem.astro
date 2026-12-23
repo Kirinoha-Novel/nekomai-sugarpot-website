@@ -1,15 +1,16 @@
 ---
 // "Key Visual" printed round the key visual's first circle, as a saucer's
-// rim is, under a fan of three rays, \|/. Ink edged in white, the width of
-// the edge from the parent (--edge-width, KeyVisual.astro); the parent
-// places and sizes it.
+// rim is, under a fan of three rays, \|/. Ink edged in white by the
+// parent's --edge-width (KeyVisual.astro); it fills the box the parent
+// sizes and places for it.
 //
 // In the viewBox the circle's radius is 60 (the parent sizes it to that):
 // the words go along a circle of 68 round it, over 120° centred on 12
 // o'clock, with the rays over them; all of it turned 45° to the upper right.
+import EdgedLines from '../utils/EdgedLines.astro';
 ---
 
-<svg class="emblem" viewBox="-100 -100 200 200" aria-hidden="true">
+<svg viewBox="-100 -100 200 200" aria-hidden="true">
   <g transform="rotate(45)">
     <path id="key-visual-rim" d="M -58.89 -34 A 68 68 0 0 1 58.89 -34" fill="none" />
     <text>
@@ -17,28 +18,22 @@
         Key Visual
       </textPath>
     </text>
-    <!-- the rays twice, the white edge under the ink -->
-    <defs>
-      <g id="key-visual-rays">
-        <line x1="-5" y1="-86" x2="-9" y2="-92" />
-        <line x1="0" y1="-87" x2="0" y2="-95" />
-        <line x1="5" y1="-86" x2="9" y2="-92" />
-      </g>
-    </defs>
-    <use class="edge" href="#key-visual-rays" />
-    <use class="ink" href="#key-visual-rays" />
+    <EdgedLines id="key-visual-rays" inkWidth={2}>
+      <line x1="-5" y1="-86" x2="-9" y2="-92" />
+      <line x1="0" y1="-87" x2="0" y2="-95" />
+      <line x1="5" y1="-86" x2="9" y2="-92" />
+    </EdgedLines>
   </g>
 </svg>
 
 <style>
-  /* sizes in the viewBox's units */
-  .emblem {
-    --ink-width: 2px;
-
+  svg {
+    width: 100%;
     overflow: visible;
     color: var(--ink);
   }
 
+  /* in the viewBox's units */
   text {
     font-size: 15px;
     font-weight: 900;
@@ -48,19 +43,5 @@
     stroke-width: var(--edge-width);
     stroke-linejoin: round;
     paint-order: stroke;
-  }
-
-  use {
-    stroke-linecap: round;
-  }
-
-  .ink {
-    stroke: currentColor;
-    stroke-width: var(--ink-width);
-  }
-
-  .edge {
-    stroke: #fff;
-    stroke-width: calc(var(--ink-width) + var(--edge-width));
   }
 </style>

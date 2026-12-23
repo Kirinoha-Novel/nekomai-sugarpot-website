@@ -60,8 +60,12 @@ const measures = {
   </h2>
   <div class="stage wallpaper">
     <div class="marks">
-      <Emblem />
-      <ScrollDown />
+      <div class="emblem-spot">
+        <Emblem />
+      </div>
+      <div class="scroll-down-spot">
+        <ScrollDown />
+      </div>
     </div>
     <div class="poster">
       <Image
@@ -157,27 +161,29 @@ const measures = {
         animation-range: contain 0% contain var(--reveal);
       }
 
-      /* Round the first circle, centred on it; the marks' lines are edged
-         in white by this much (in their own drawings' units). */
+      /* Round the first circle, centred on it. The marks are edged in white
+         by this much, in their own drawings' units; they are only drawn
+         here, where it is set. */
       .marks {
         --edge-width: 3px;
 
         display: block;
       }
 
-      /* its viewBox is 200 wide, the circle's radius 60 in it */
-      .marks > :global(.emblem) {
+      .marks > * {
         position: absolute;
-        top: var(--circle-y);
         left: 50%;
+      }
+
+      /* its viewBox is 200 wide, the circle's radius 60 in it */
+      .emblem-spot {
+        top: var(--circle-y);
         width: calc(var(--circle-start) * 200 / 60);
         translate: -50% -50%;
       }
 
-      .marks > :global(.scroll-down) {
-        position: absolute;
+      .scroll-down-spot {
         top: calc(var(--circle-y) + var(--circle-start) + var(--space-2));
-        left: 50%;
         translate: -50% 0;
       }
     }
