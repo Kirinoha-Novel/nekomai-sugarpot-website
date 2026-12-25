@@ -8,6 +8,13 @@
   z-index: var(--layer-menu);
 }
 
+/* The scrollbar's room is kept while something over the page hides it (the
+   open menu below, the loading screen, the MOVIE popup), so the page does not
+   change width. Only pages with the menu: the error pages need no room. */
+:global(html) {
+  scrollbar-gutter: stable;
+}
+
 /* no scrolling the page behind the open menu */
 :global(html):has(.header[data-state='open']) {
   overflow: hidden;
