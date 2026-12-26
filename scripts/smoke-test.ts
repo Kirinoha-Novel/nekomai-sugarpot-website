@@ -6,7 +6,8 @@ import { SITE_NAME } from '../frontend/src/lib/site';
 const PORT = 8799;
 const ORIGIN = `http://localhost:${PORT}`;
 const START_TIMEOUT_MS = 60_000;
-const BROWSER_TIMEOUT_MS = 60_000;
+// agent-browser resends a command that takes about 30 seconds, and then hangs: stay below that
+const BROWSER_TIMEOUT_MS = 20_000;
 
 const PATHS = [
   { path: '/', status: 200, text: SITE_NAME },
@@ -59,7 +60,7 @@ const browser = async (...args: string[]): Promise<boolean> => {
   const command = Bun.spawn(['agent-browser', ...args], {
     env: {
       ...process.env,
-      AGENT_BROWSER_SESSION: 'smoke-test',
+      AGENT_BROWSER_SESSION: 'nekomai-smoke-test',
       AGENT_BROWSER_DEFAULT_TIMEOUT: `${BROWSER_TIMEOUT_MS}`,
     },
     stdout: 'inherit',
