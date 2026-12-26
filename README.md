@@ -3,8 +3,8 @@
 [![test](https://github.com/Kirinoha-Novel/nekomai-sugarpot-website/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/Kirinoha-Novel/nekomai-sugarpot-website/actions/workflows/test.yaml)
 
 [![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Hono](https://img.shields.io/badge/Hono-E36002?logo=hono&logoColor=white)](https://hono.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?logo=cloudflareworkers&logoColor=white)](https://workers.cloudflare.com/)
 [![Bun](https://img.shields.io/badge/Bun-000000?logo=bun&logoColor=white)](https://bun.sh/)
 [![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org/)
@@ -29,7 +29,7 @@ bunのworkspacesで、以下の2つを管理しています。詳細はそれぞ
 以下がインストールされていることを確認してください。
 
 - Node.js 22.23.4 以上（`nix develop` を使うと揃います）
-- bun 1.4.4（`nix develop` を使うと揃います）
+- bun（`nix develop` を使うと揃います）
 - git
 
 Visual Studio Codeを使用している場合は、以下の拡張機能をインストールしてください。
@@ -90,6 +90,8 @@ bun run fmt
 bun run fmt:check
 # 型チェック
 bun run --cwd frontend test
+# 起動テスト（先にビルドしておく。agent-browserとChromeが必要）
+bun run test:smoke
 ```
 
 ## デプロイ
@@ -104,6 +106,10 @@ bun run deploy
 ```
 
 公開までに必要な作業は、[TODO.md](./TODO.md)を参照してください。
+
+## 依存の更新
+
+依存パッケージと`flake.lock`は自動で更新され、CIを通ればそのまま本番に反映されます。詳細は[.github/WORKFLOW.md](./.github/WORKFLOW.md)を参照してください。
 
 ## `News`の更新
 

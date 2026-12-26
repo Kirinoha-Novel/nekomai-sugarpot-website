@@ -8,10 +8,10 @@
     "preview": "wrangler preview"
   },
   "dependencies": {
-    "hono": "^4.13.16"
+    "hono": "4.13.23"
   },
   "devDependencies": {
-    "wrangler": "^4.110.0"
+    "wrangler": "4.171.0"
   },
   "trustedDependencies": [
     "esbuild",
