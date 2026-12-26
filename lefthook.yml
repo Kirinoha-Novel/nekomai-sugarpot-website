@@ -1,0 +1,13 @@
+pre-commit:
+  commands:
+    typecheck:
+      run: bun run --cwd frontend test
+    fmt:
+      run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    lint:
+      run: bun run lint
+    build:
+      run: bun run build
+    gitleaks:
+      run: gitleaks git --pre-commit --staged --redact

@@ -30,6 +30,7 @@ bunのworkspacesで、以下の2つを管理しています。詳細はそれぞ
 - Node.js 22.23.4 以上（`nix develop` を使うと揃います）
 - bun（`nix develop` を使うと揃います）
 - git
+- [gitleaks](https://github.com/gitleaks/gitleaks)（コミット時のチェックで使用。`nix develop` を使うと揃います）
 
 Visual Studio Codeを使用している場合は、以下の拡張機能をインストールしてください。
 
@@ -53,7 +54,7 @@ cd nekomai-sugarpot-website
 bun install --frozen-lockfile
 ```
 
-huskyのpre-commitフックも、このコマンドで設定されます。コミット時に、lint-stagedがステージしたファイルをoxlintで確認し、oxfmtで整形します。
+コミット時のチェックを行うpre-commitフックも、このコマンドで登録されます。詳細は[コミット時のチェック](#コミット時のチェックpre-commit)を参照してください。
 
 以降のコマンドも、すべてレポジトリのルートで実行します。
 
@@ -91,6 +92,32 @@ bun run fmt:check
 bun run --cwd frontend test
 # 起動テスト（先にビルドしておく。agent-browserとChromeが必要）
 bun run test:smoke
+```
+
+## コミット時のチェック（pre-commit）
+
+[lefthook](https://lefthook.dev/)により、コミット時に以下が自動で実行されます。一つでも失敗すると、コミットは中断されます。設定は[`lefthook.yml`](./lefthook.yml)にあります。
+
+| 名前        | 内容                                                                            |
+| ----------- | ------------------------------------------------------------------------------- |
+| `build`     | ビルドが通るかの確認                                                            |
+| `fmt`       | コミット対象のファイルをoxfmtで整形（整形した結果は自動でコミットに含まれます） |
+| `gitleaks`  | コミット対象にAPIキーなどの秘密情報が含まれていないかの確認                     |
+| `lint`      | oxlint                                                                          |
+| `typecheck` | 型チェック（`astro check`）                                                     |
+
+コミットせずに実行する場合は、対象のファイルを`git add`してから以下を実行してください。
+
+```sh
+bunx lefthook run pre-commit
+```
+
+以前のhuskyの設定が残っている環境では、一度だけ以下を実行して切り替えてください。
+
+```sh
+git config --local --unset core.hooksPath
+rm -rf .husky
+bun install --frozen-lockfile
 ```
 
 ## デプロイ
@@ -146,6 +173,10 @@ https://developers.cloudflare.com/workers/static-assets/
 - Hono
 
 https://hono.dev/docs/getting-started/cloudflare-workers
+
+- pre-commit setting
+
+https://lefthook.dev/
 
 - oxlint / oxfmt setting
 
