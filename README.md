@@ -1,7 +1,6 @@
 # 『猫妹＊しゅが〜ぽっと』のティザーサイト
 
 [![test](https://github.com/Kirinoha-Novel/nekomai-sugarpot-website/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/Kirinoha-Novel/nekomai-sugarpot-website/actions/workflows/test.yaml)
-
 [![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build/)
 [![Hono](https://img.shields.io/badge/Hono-E36002?logo=hono&logoColor=white)](https://hono.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
