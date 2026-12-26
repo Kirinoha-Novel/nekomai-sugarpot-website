@@ -57,6 +57,6 @@ CIと開発環境のbun、Node.js、agent-browserのバージョンは、`flake.
 
 ## GitHubの設定
 
-- **ruleset「main branch protection」**: PRを必須にし、CodeQLの結果を確認する。force pushと`main`の削除は禁止。
+- **ruleset「main branch protection」**: PRを必須にし、`test`、`Workers Builds: nekomai-sugarpot-website`、CodeQLが通るまでマージできないようにする。force pushと`main`の削除は禁止。例外はなく、管理者にも適用される。
 - **Allow GitHub Actions to create and approve pull requests**: `flake-update`がPRを作るために必要。組織とリポジトリの両方で有効にする。
 - **Dependabot alerts**: Renovateが脆弱性の修正を見つけるために使う。Dependabot自身はPRを作らない。
