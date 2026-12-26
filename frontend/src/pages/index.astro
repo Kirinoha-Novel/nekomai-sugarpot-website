@@ -1,7 +1,39 @@
 ---
-import Layout from '../layouts/Layout.astro'
+// in the order they are on the page
+import Layout from '../layouts/Layout.astro';
+import Loader from '../components/Loader.astro';
+import { Header } from '../components/Header.tsx';
+import FirstView from '../components/FirstView.astro';
+import KeyVisual from '../components/KeyVisual.astro';
+import News from '../components/News.astro';
+import Movie from '../components/Movie.astro';
+import Footer from '../components/Footer.astro';
 ---
 
 <Layout>
-	<h1>猫妹＊しゅが〜ぽっと</h1>
+  <Loader />
+  <Header client:load />
+  <FirstView />
+  <main class="wallpaper">
+    <KeyVisual />
+    <News />
+    <Movie />
+  </main>
+  <Footer />
 </Layout>
+
+<style>
+  /* each section keeps the gap above itself; the last gap is here. A
+     container named page, for sizes that go by the page's width
+     (KeyVisual.astro). */
+  main {
+    container: page / inline-size;
+    padding-bottom: var(--space-6);
+  }
+
+  /* Each section drawn over the one before: NEWS comes up over the key
+     visual's stage where it is taller than the poster (KeyVisual.astro). */
+  main > :global(*) {
+    position: relative;
+  }
+</style>

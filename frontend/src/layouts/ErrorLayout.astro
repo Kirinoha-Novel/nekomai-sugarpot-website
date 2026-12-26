@@ -1,0 +1,126 @@
+---
+// An error page (404, 500, 418): on the wallpaper, the status, its reason
+// phrase and a word to the reader, anything the page adds (its children),
+// a button back to the top, then the footer. Kept out of search engines.
+import Footer from '../components/Footer.astro';
+import Layout from './Layout.astro';
+
+type Props = {
+  status: number;
+  /** the status's reason phrase, e.g. "Page Not Found" */
+  reason: string;
+  /** what happened, to the reader */
+  message: string;
+};
+
+const { status, reason, message } = Astro.props;
+const title = `${status} ${reason}`;
+---
+
+<Layout title={title} noindex>
+  <main class="wallpaper">
+    <h1>
+      <span class="status">{status}</span>
+      <span class="reason">{reason}</span>
+    </h1>
+    <p class="message">{message}</p>
+    <slot />
+    <a class="back" href="/">
+      トップへ戻る
+      <span class="arrow" aria-hidden="true">
+        →
+      </span>
+    </a>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  /* on the wallpaper (global.css); the footer stays at the bottom of the
+     screen however little is above it */
+  main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: calc(100svh - var(--lace-height) - var(--footer-band-height));
+    padding: var(--space-5) var(--space-3);
+    color: var(--orange);
+    text-align: center;
+  }
+
+  /* a thick white edge, drawn under the letters (paint-order), so they read
+     over the wallpaper; half of the stroke shows outside each letter. A
+     faint shadow of the ink round the edge shows its outline on the white. */
+  h1 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-text-stroke: 0.32em #fff;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 0 1px color-mix(in srgb, var(--ink) 50%, transparent))
+      drop-shadow(0 3px 0 color-mix(in srgb, var(--ink) 25%, transparent));
+  }
+
+  /* half the edge in em, as the status is four times the reason's size */
+  .status {
+    -webkit-text-stroke-width: 0.16em;
+    font-size: var(--font-size-1);
+    font-weight: 900;
+    line-height: calc(32 * var(--line-unit));
+  }
+
+  .reason {
+    font-size: var(--font-size-4);
+    line-height: calc(10 * var(--line-unit));
+  }
+
+  .message {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--space-2);
+    /* kept readable over the wallpaper */
+    background: rgb(255 255 255 / 0.85);
+    color: var(--ink);
+  }
+
+  /* flat; the arrow steps forward on hover and keyboard focus */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: 999px;
+    background: var(--orange);
+    color: var(--on-orange);
+    font-size: var(--font-size-6);
+    line-height: calc(8 * var(--line-unit));
+    text-decoration: none;
+  }
+
+  .arrow {
+    transition: translate 0.25s ease;
+  }
+
+  .back:hover .arrow,
+  .back:focus-visible .arrow {
+    translate: 0.3em 0;
+  }
+
+  .back:focus-visible {
+    outline-color: var(--orange);
+  }
+
+  @media (width < 400px) {
+    .status {
+      font-size: var(--font-size-2);
+      line-height: calc(16 * var(--line-unit));
+    }
+
+    .reason {
+      font-size: var(--font-size-5);
+      line-height: calc(8 * var(--line-unit));
+    }
+  }
+</style>

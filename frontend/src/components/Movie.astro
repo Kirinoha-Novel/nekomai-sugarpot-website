@@ -1,0 +1,55 @@
+---
+// MOVIE section: the curtains, screen, film strip and MOVIE sign
+// (figma/assets/sections/movie-desktop.svg, as WebP), with the video behind
+// the dark screen.
+//
+// YouTube does not allow decorating its player, so the framed screen holds
+// no player: it is a button with a play mark (a cup of coffee with the play
+// triangle as its latte art), which opens the video in a popup over the
+// page (movie/VideoPopup.astro).
+import movie from '../assets/sections/movie.webp';
+import { MOVIE, SECTIONS } from '../lib/site';
+import PlayMark from './movie/PlayMark.astro';
+import VideoPopup from './movie/VideoPopup.astro';
+import SectionArt from './utils/SectionArt.astro';
+---
+
+<SectionArt {...SECTIONS.movie} picture={movie}>
+  <button class="screen" type="button" aria-haspopup="dialog" aria-label={`${MOVIE.title}を再生`} data-movie-open>
+    <span class="play-mark">
+      <PlayMark />
+    </span>
+  </button>
+</SectionArt>
+
+<VideoPopup />
+
+<style>
+  /* The dark rect inside the brown screen of the picture (#391617, measured
+     on the 2102x1400 Figma raster: x 344-1758, y 434-1262), as shares of
+     the picture. */
+  .screen {
+    position: absolute;
+    inset: 31% 16.365% 9.857%;
+    display: grid;
+    place-items: center;
+    border: none;
+    background: none;
+    /* the focus ring, white on the dark screen */
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    container-type: size;
+  }
+
+  .screen:focus-visible {
+    outline-offset: -8px;
+  }
+
+  /* The play mark is drawn to the screen's height, as part of the picture,
+     so it is sized in container units rather than the type scale. */
+  .play-mark {
+    width: 80cqh;
+    height: 80cqh;
+  }
+</style>

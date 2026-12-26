@@ -1,0 +1,16 @@
+---
+// An imported image as a plain <img>, as is (no resizing or conversion, unlike
+// astro:assets' <Image>), with its own width and height so the page does not
+// shift while it loads. Any other attribute goes through to the <img>,
+// including the caller's scope attribute, so the caller's scoped styles reach it.
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'img'>, 'src' | 'width' | 'height'> & {
+  src: ImageMetadata;
+  alt: string;
+};
+
+const { src, ...attributes } = Astro.props;
+---
+
+<img src={src.src} width={src.width} height={src.height} {...attributes} />

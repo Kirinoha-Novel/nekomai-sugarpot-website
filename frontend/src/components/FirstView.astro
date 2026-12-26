@@ -1,0 +1,524 @@
+---
+// First view: the catchlight character in a brown picture frame, with lace
+// along the bottom. Her head may poke out of the frame; the rest of her stays
+// inside it. So the frame is drawn behind her, and again in front of her but
+// for her head. Back to front:
+//   backdrop   the cafe, blurred, behind the window
+//   frame      the whole frame
+//   character  the live model, covering everything above the bottom band,
+//              and her forehead, to pet her by (lib/petting.ts); until it has
+//              drawn, a still of its first frame in its place
+//   frame      the same frame, minus her head
+//   hint       a hand stroking her forehead and a bubble, telling the
+//              reader she can be petted, until she is
+//   ribbon     on the middle of the bottom edge
+//   lace
+//   title      the logo (the page's heading), the tagline and the release date
+import { Image } from 'astro:assets';
+import background from '../assets/first-view/background.jpg';
+import logo from '../assets/first-view/logo.png';
+import release from '../assets/first-view/release.svg';
+import ribbon from '../assets/first-view/ribbon.png';
+import still from '../assets/models/nekomai.still.webp';
+import tagline from '../assets/first-view/tagline.svg';
+import { FACE, FOREHEAD, PICTURE_HEIGHT, PICTURE_WIDTH } from '../lib/character';
+import { RELEASE, SITE_NAME, TAGLINE } from '../lib/site';
+import { Character } from './Character.tsx';
+import PettingHint from './first-view/PettingHint.astro';
+import Img from './utils/Img.astro';
+import Lace from './utils/Lace.astro';
+import PictureFrame from './utils/PictureFrame.astro';
+
+// Once she stands (up to 9:10, below), the turned stage is this many
+// hundredths of the screen's width wide, to keep its tilted sides off the
+// screen.
+const STANDING_STAGE_WIDTH = 220;
+
+// How wide the still is drawn, for picking its size: the picture covers the
+// first view, so it is the screen's width, or its height times the picture's
+// aspect if wider; once she stands, the stage's width.
+const stillSizes = `(max-aspect-ratio: 9/10) ${STANDING_STAGE_WIDTH}vw, max(100vw, ${Math.ceil((100 * PICTURE_WIDTH) / PICTURE_HEIGHT)}vh)`;
+
+// What the layout is worked out from, as numbers for the stylesheet. Set
+// once on the root as custom properties; every element inherits them.
+// (<style define:vars> would copy them onto each element of the component.)
+const measures = {
+  // The picture: its shape, and its height in its own pixels. The points in
+  // it below are in those pixels, from its top left, as in lib/character.ts;
+  // the stylesheet scales them to the stage (--picture-scale).
+  '--picture-aspect': PICTURE_WIDTH / PICTURE_HEIGHT,
+  '--picture-pixels-high': PICTURE_HEIGHT,
+  // how far right and down her face reaches
+  '--face-x': FACE.right,
+  '--face-y': FACE.bottom,
+  // where she can be petted: her forehead's centre and size, and its tilt in degrees
+  '--forehead-x': FOREHEAD.x,
+  '--forehead-y': FOREHEAD.y,
+  '--forehead-width': FOREHEAD.width,
+  '--forehead-height': FOREHEAD.height,
+  '--forehead-angle': FOREHEAD.angle,
+  '--standing-stage-width': STANDING_STAGE_WIDTH,
+  // height over width of each picture
+  '--logo-ratio': logo.height / logo.width,
+  '--tagline-ratio': tagline.height / tagline.width,
+  '--release-ratio': release.height / release.width,
+  // the release date is drawn to the tagline's scale
+  '--release-share': release.width / tagline.width,
+  '--ribbon-ratio': ribbon.height / ribbon.width,
+};
+---
+
+<header class="first-view" style={measures}>
+  <div class="backdrop">
+    <Image src={background} alt="" widths={[480, 900]} sizes="100vw" loading="eager" />
+  </div>
+
+  <PictureFrame />
+
+  <!-- data-cursor-off: the cursor's maid stays away from the picture of her,
+       down to the band (Cursor.astro) -->
+  <div class="character" data-cursor-off>
+    <div class="stage">
+      <Image class="still" src={still} alt="" widths={[960, 1440, 1920]} sizes={stillSizes} loading="eager" />
+      <Character client:load />
+    </div>
+    <div class="stage in-front">
+      <div class="upright">
+        <PictureFrame />
+      </div>
+    </div>
+    <div class="stage hint-layer">
+      <PettingHint />
+    </div>
+  </div>
+
+  <Image
+    class="ribbon"
+    src={ribbon}
+    alt=""
+    widths={[480, 800, 1207]}
+    sizes="(max-aspect-ratio: 9/10) 68vw, 46vw"
+    loading="eager"
+  />
+
+  <Lace class="foot" />
+
+  <div class="title">
+    <h1>
+      <Image
+        src={logo}
+        alt={SITE_NAME}
+        widths={[560, 880, 1240, 1661]}
+        sizes="(max-aspect-ratio: 9/10) 88vw, 55vw"
+        loading="eager"
+      />
+    </h1>
+    <div class="copy">
+      <p class="tagline">
+        <Img src={tagline} alt={TAGLINE} />
+      </p>
+      <p class="release">
+        <Img src={release} alt={RELEASE} />
+      </p>
+    </div>
+  </div>
+</header>
+
+<style>
+  .first-view {
+    /* ---- frame (PictureFrame) ----
+       Every length is rounded to whole pixels: the frame is built from
+       pieces that meet edge to edge, and pieces meeting part way through a
+       pixel let the window show through between them as a hairline. */
+    /* brown edge round the window */
+    --edge: round(clamp(10px, 1.4vw, 20px), 1px);
+    /* the step at each corner of the window, where the ornament sits */
+    --step-x: round(clamp(48px, 8vw, 112px), 1px);
+    --step-y: round(clamp(36px, 5.6vw, 76px), 1px);
+    /* the ornament on each step; it spills into the window */
+    --ornament: round(var(--step-x) * 1.8, 1px);
+    /* rounded corners of the window's two boxes */
+    --tall-radius: var(--step-y);
+    --wide-radius: round(var(--step-y) * 0.7, 1px);
+    /* fine gold line just inside the window */
+    --line-gap: round(clamp(4px, 0.6vw, 8px), 1px);
+    --line-width: 2px;
+    /* the brown band at the bottom the lace (--lace-height, global.css)
+       sits on */
+    --band: round(var(--lace-height) * 1.2, 1px);
+
+    --brown: #744533;
+    --gold: #a0733d;
+    /* how much the cafe behind her is blurred (Figma: the backdrop is
+       blurred, so she stands out, but its counter and chairs still read);
+       with the screen, about 4px at 1440 */
+    --backdrop-blur: clamp(2px, 0.3vw, 6px);
+
+    /* ---- stage, title and ribbon ----
+       Measured on the first view, the container: cqw is its width and cqh
+       its height, band included. The numbers from the frontmatter (the
+       picture's aspect, her face, the pictures' ratios) come in as vars. */
+    /* the area she is drawn in, above the band */
+    --area-height: calc(100cqh - var(--band));
+    /* Unturned, the stage is the area, and the picture covers it from its
+       top left: as tall as the larger of the area's height and its width
+       over the picture's aspect, and that times the aspect wide. */
+    --turn: 0deg;
+    --centre-y: calc(var(--area-height) / 2);
+    --picture-height: max(var(--area-height), 100cqw / var(--picture-aspect));
+    --picture-width: calc(var(--picture-height) * var(--picture-aspect));
+    /* one of the picture's own pixels, as laid on the stage */
+    --picture-scale: calc(var(--picture-height) / var(--picture-pixels-high));
+
+    /* The copy: the tagline, and the release date under it to its scale;
+       --copy-ratio is its height over its width. Under the logo, it is
+       tucked up --tagline-tuck of the logo's width, over the pale foot of
+       the logo's plate. */
+    --copy-ratio: calc(var(--tagline-ratio) + var(--release-share) * var(--release-ratio));
+    --tagline-tuck: 0.05;
+    --gap: 16px;
+
+    /* Wider than 4:3, as in the design's desktop frame, whose window is 1440
+       by 829.5: --u is one of its pixels, the window fitted into ours. The
+       logo is at the top right, clear of her face (it reaches --face-x
+       across the picture); the copy at the bottom left; the ribbon in the middle of
+       the bottom edge. */
+    --u: min(100cqw / 1440, var(--area-height) / 829.5);
+    --face-right: calc(var(--face-x) * var(--picture-scale));
+    --logo-right: calc(32 * var(--u));
+    --title-left: calc(74 * var(--u));
+    /* clear of the ornaments at the bottom right, where the copy goes up to 4:3 */
+    --copy-right: calc(var(--edge) + var(--step-x) / 2);
+    --logo-width: min(786 * var(--u), 100cqw - var(--logo-right) - var(--face-right) - var(--gap));
+    --ribbon-width: calc(660 * var(--u));
+
+    position: relative;
+    width: 100%;
+    height: 100lvh;
+    overflow: hidden;
+    container-type: size;
+  }
+
+  /* Up to 4:3 there is no room right of her face for the logo, so the logo,
+     with the copy (--copy-width wide) under it, goes under her face:
+     between the foot of her face (--face-foot, how far down it reaches) and
+     the ribbon, with --gap above and below. The ribbon, --ribbon-share as
+     wide as the logo, grows with it, so the logo is as wide as the height
+     from her face to the ribbon's foot, less the copy's, over the logo's
+     (less the tuck) and the ribbon's heights per unit of width; at most
+     --logo-max.
+     Down to 9:10 she lies as in landscape, her face reaching --face-y down
+     the picture. */
+  @media screen and (aspect-ratio <= 4/3) {
+    .first-view {
+      --face-foot: calc(var(--face-y) * var(--picture-scale));
+      /* under half the screen, to leave her room */
+      --logo-max: min(44cqw, 600px);
+      --copy-width: min(76cqw, 900px);
+      --copy-height: calc(var(--copy-width) * var(--copy-ratio));
+      --ribbon-share: 0.76;
+      --logo-width: min(
+        var(--logo-max),
+        (100cqh - var(--lace-height) / 2 - var(--face-foot) - 2 * var(--gap) - var(--copy-height)) /
+          (var(--logo-ratio) - var(--tagline-tuck) + var(--ribbon-share) * var(--ribbon-ratio))
+      );
+      --ribbon-width: calc(var(--logo-width) * var(--ribbon-share));
+      /* how far up from the bottom the ribbon reaches */
+      --ribbon-top: calc(var(--lace-height) / 2 + var(--ribbon-width) * var(--ribbon-ratio));
+    }
+  }
+
+  /* Up to 9:10, the stage is turned (84deg) so she stands upright. (Nearer
+     square, a turned stage must be about twice the screen's width to cover
+     it, and her face comes out too big.) Once turned, its width runs down
+     the screen and its height across. Its top edge (the picture's left edge,
+     where her ear is cut off) is tilted, so the stage is lifted (--lift) to
+     keep that edge above the screen, and made as much longer so it still
+     reaches the band. Its sides (the picture's top and bottom edges; her
+     other ear is cut off by the top one) are tilted too, so it is made wide
+     enough (--standing-stage-width hundredths of the screen's width) to keep
+     them off the screen.
+     Down the screen, a point of the picture then lies sin(turn) times how
+     far right of the picture's centre it is, plus cos(turn) times how far
+     below, below the stage's centre. Both are positive, so of her face's
+     box the bottom right corner lies lowest. */
+  @media screen and (aspect-ratio <= 9/10) {
+    .first-view {
+      --turn: 84deg;
+      --lift: 6cqw;
+      --stage-width: max(var(--standing-stage-width) * 1cqw, var(--area-height) + 2 * var(--lift));
+      --centre-y: calc(var(--stage-width) / 2 - var(--lift));
+      /* the stage is the picture's shape, so the picture fills it */
+      --picture-height: calc(var(--stage-width) / var(--picture-aspect));
+      --face-foot: calc(
+        var(--centre-y) + sin(var(--turn)) * (var(--face-x) * var(--picture-scale) - var(--picture-width) / 2) +
+          cos(var(--turn)) * (var(--face-y) * var(--picture-scale) - var(--picture-height) / 2)
+      );
+      --logo-max: min(88cqw, 560px);
+      --copy-width: min(88cqw, 640px);
+    }
+  }
+
+  .first-view > * {
+    position: absolute;
+  }
+
+  /* ---------- backdrop ---------- */
+  /* The cafe covers the area above the band, upright on every screen, the
+     frame laid over it. Blurring fades a picture's edges into
+     transparency, so it is drawn larger than the area by twice the blur
+     on every side, and what spills over is cut off. */
+  .backdrop {
+    inset: 0 0 var(--band);
+    overflow: hidden;
+  }
+
+  .backdrop img {
+    position: absolute;
+    inset: calc(-2 * var(--backdrop-blur));
+    width: calc(100% + 4 * var(--backdrop-blur));
+    height: calc(100% + 4 * var(--backdrop-blur));
+    object-fit: cover;
+    filter: blur(var(--backdrop-blur));
+  }
+
+  /* ---------- character ---------- */
+  /* She covers the window and the frame, but not the band at the bottom.
+     Her outermost half pixel at the top and sides is cut off: the turned
+     stages are drawn only as far as the screen's edge, and where that edge
+     falls part way through a pixel, the frame in front of her is drawn faint
+     there, and she showed through it as a pale hairline. The frame behind
+     shows there instead. */
+  .character {
+    inset: 0 0 var(--band);
+    overflow: hidden;
+    clip-path: inset(0.5px 0.5px 0);
+  }
+
+  /* The box the picture is fitted to: the canvas fills it, and the picture
+     covers it from its top left (coverCamera in lib/character.ts). It is
+     turned by --turn about its centre, which is --centre-y down and halfway
+     across. Unturned, it is the area. */
+  .stage {
+    position: absolute;
+    inset: 0;
+  }
+
+  @media screen and (aspect-ratio <= 9/10) {
+    .stage {
+      inset: auto;
+      top: var(--centre-y);
+      left: 50%;
+      width: var(--stage-width);
+      aspect-ratio: var(--picture-aspect);
+      transform: translate(-50%, -50%) rotate(var(--turn));
+    }
+  }
+
+  /* The still (scripts/still.sh) is the picture the model draws first, so it
+     is laid exactly as the canvas draws it: covering the stage from its top
+     left (coverCamera in lib/character.ts). The page is shown before the
+     model has drawn (Loader.astro); until then the canvas is hidden, so
+     nothing it draws on the way shows, the still shows in its place, and her
+     forehead cannot be petted. Once her first frame is on screen
+     (data-drawn) the still goes: the same pose, so she does not seem to
+     change. */
+  .stage :global(canvas),
+  .still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* the warm light of the cafe (the bare picture looks a little blue) */
+    filter: sepia(0.2) hue-rotate(-15deg) saturate(1.2);
+  }
+
+  .still {
+    object-fit: cover;
+    object-position: left top;
+  }
+
+  .stage:has(:global(canvas[data-drawn])) .still {
+    visibility: hidden;
+  }
+
+  .stage :global(canvas:not([data-drawn])),
+  .stage :global(canvas:not([data-drawn]) + .forehead) {
+    visibility: hidden;
+  }
+
+  /* Where she can be petted (lib/petting.ts): an ellipse over her forehead,
+     placed in the picture's terms as the picture is laid on the stage, and
+     turned so its width runs across her face. Above the frame in front of
+     her, which lets the pointer through. The pointer shows an open hand
+     there, and a closed one while petting; a finger pressed on it does not
+     scroll the page. */
+  .stage :global(.forehead) {
+    position: absolute;
+    left: calc(var(--forehead-x) * var(--picture-scale));
+    top: calc(var(--forehead-y) * var(--picture-scale));
+    width: calc(var(--forehead-width) * var(--picture-scale));
+    height: calc(var(--forehead-height) * var(--picture-scale));
+    border-radius: 50%;
+    translate: -50% -50%;
+    rotate: calc(var(--forehead-angle) * 1deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage :global(.forehead) {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .stage :global(.forehead[data-petting]) {
+      cursor: grabbing;
+    }
+  }
+
+  /* ---------- frame in front of her ---------- */
+  /* Laid over the stage, it is masked in the stage's own terms: the mask,
+     clear where her head is in the picture (scripts/head-mask.sh), covers it
+     from its top left just as the picture does. Where it is clear, the frame
+     behind shows instead, under her. */
+  .in-front {
+    mask: url('../assets/models/nekomai.head.png') left top / cover no-repeat;
+    pointer-events: none;
+  }
+
+  /* The frame itself, the size of the first view, stays upright and where it
+     belongs: centred on the stage's centre, turned back, then moved to the
+     first view's centre. */
+  .upright {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100cqw;
+    height: 100cqh;
+    transform: translate(-50%, -50%) rotate(calc(-1 * var(--turn))) translateY(calc(50cqh - var(--centre-y)));
+  }
+
+  /* ---------- hint ---------- */
+  /* Over the frame in front of her, in the picture's terms as she is
+     (first-view/PettingHint.astro), and letting the pointer through to
+     her forehead. */
+  .hint-layer {
+    pointer-events: none;
+  }
+
+  /* ---------- ribbon ---------- */
+  /* tied over the middle of the bottom edge, its foot behind the lace */
+  .ribbon {
+    bottom: calc(var(--lace-height) / 2);
+    left: 50%;
+    width: var(--ribbon-width);
+    translate: -50%;
+  }
+
+  /* ---------- lace ---------- */
+  .foot {
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  /* ---------- title ---------- */
+  /* In front of everything. Wider than 4:3, laid over the window: the logo
+     at the top right, the copy at the bottom left. The box itself lets the
+     pointer through to her forehead; only the logo and the copy take it. */
+  .title {
+    inset: 0 0 var(--band);
+    pointer-events: none;
+  }
+
+  .title > * {
+    pointer-events: auto;
+  }
+
+  .title h1 {
+    position: absolute;
+    top: calc(255 * var(--u));
+    right: var(--logo-right);
+    width: var(--logo-width);
+  }
+
+  .copy {
+    position: absolute;
+    bottom: calc(96 * var(--u));
+    left: var(--title-left);
+    width: calc(1108 * var(--u));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Up to 4:3 the copy is centred under the logo, even where wider. */
+  @media screen and (aspect-ratio <= 4/3) {
+    .copy {
+      width: var(--copy-width);
+      align-items: center;
+    }
+  }
+
+  /* While she lies: the copy at the bottom right, over the ribbon, and the
+     logo at the left, just above it. */
+  @media screen and (9/10 < aspect-ratio <= 4/3) {
+    .title {
+      --copy-bottom: calc(var(--ribbon-top) - var(--band) + var(--gap));
+    }
+
+    .title h1 {
+      top: auto;
+      right: auto;
+      bottom: calc(var(--copy-bottom) + var(--copy-height) - var(--tagline-tuck) * var(--logo-width));
+      left: var(--title-left);
+    }
+
+    .copy {
+      bottom: var(--copy-bottom);
+      left: auto;
+      right: var(--copy-right);
+    }
+  }
+
+  /* Once she stands: one stack, centred across and between her face and
+     the ribbon. */
+  @media screen and (aspect-ratio <= 9/10) {
+    .title {
+      --stack-height: calc(var(--logo-width) * (var(--logo-ratio) - var(--tagline-tuck)) + var(--copy-height));
+
+      inset: auto;
+      top: calc(var(--face-foot) + (100cqh - var(--ribbon-top) - var(--face-foot) - var(--stack-height)) / 2);
+      left: 50%;
+      width: var(--logo-width);
+      translate: -50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .title h1,
+    .copy {
+      position: static;
+    }
+
+    .title h1 {
+      width: 100%;
+    }
+
+    .copy {
+      margin-top: calc(var(--tagline-tuck) * -100%);
+    }
+  }
+
+  .title img {
+    width: 100%;
+  }
+
+  .tagline {
+    width: 100%;
+  }
+
+  .release {
+    width: calc(var(--release-share) * 100%);
+  }
+</style>

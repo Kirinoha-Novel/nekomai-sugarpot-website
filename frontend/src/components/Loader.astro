@@ -1,0 +1,144 @@
+---
+// The top page's loading screen: covers everything until the page has
+// loaded, then fades away. It does not wait for the first view's live
+// character: her runtime and model are megabytes, and setting her up takes
+// seconds on a slow machine. A still of her stands in until she has drawn
+// (FirstView.astro), and the still is one of the pictures the page loads.
+// It gives up waiting after MAX_WAIT_MS, so a stalled picture never keeps the
+// page hidden. Without JavaScript it is never shown.
+import Maid from './utils/Maid.astro';
+---
+
+<!-- data-cursor-off: the cursor's maid stays away while it is up (Cursor.astro); dropped as it fades -->
+<div class="loader" role="status" aria-live="polite" data-loader data-cursor-off>
+  <div class="maid">
+    <Maid />
+  </div>
+  <p class="label">
+    Now Loading
+    <span class="dots" aria-hidden="true">
+      <span>.</span>
+      <span>.</span>
+      <span>.</span>
+    </span>
+  </p>
+</div>
+<noscript>
+  <style>
+    [data-loader] {
+      display: none;
+    }
+  </style>
+</noscript>
+
+<script>
+  import { sleep } from '../lib/time';
+
+  const MAX_WAIT_MS = 15_000;
+
+  const loader = document.querySelector<HTMLElement>('[data-loader]');
+  if (loader) {
+    const pageLoaded = new Promise<void>((resolve) => {
+      if (document.readyState === 'complete') resolve();
+      else window.addEventListener('load', () => resolve(), { once: true });
+    });
+
+    // not awaited at the top level: that would hold up the page's other scripts
+    void Promise.race([pageLoaded, sleep(MAX_WAIT_MS)]).then(() => {
+      loader.dataset.done = '';
+      // let the cursor's maid in as it starts to fade, not once it is gone
+      loader.removeAttribute('data-cursor-off');
+      loader.addEventListener('transitionend', () => loader.remove(), { once: true });
+    });
+  }
+</script>
+
+<style>
+  .loader {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-loader);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+    background: var(--orange);
+    color: var(--on-orange);
+    transition:
+      opacity 0.6s ease,
+      visibility 0.6s;
+  }
+
+  /* fading: the page under it already takes the pointer (and the cursor's
+     maid reads what is under the pointer through it) */
+  .loader[data-done] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* no scrolling the page behind it */
+  :global(html):has(.loader:not([data-done])) {
+    overflow: hidden;
+  }
+
+  .maid {
+    animation: hop 0.9s ease-in-out infinite;
+  }
+
+  /* the menu's lettering (Header.module.css): the heaviest weight, at its
+     "coming soon..." size */
+  .label {
+    font-size: var(--font-size-4);
+    font-weight: 900;
+    line-height: calc(8 * var(--line-unit));
+    white-space: nowrap;
+  }
+
+  /* . → .. → ...: the first dot always, the second from a third of the way
+     round, the third from two thirds. The dots keep their room, so the
+     words do not shift. Still at ... when the reader asks for less motion. */
+  .dots span:nth-child(2) {
+    animation: second-dot 1.5s infinite;
+  }
+
+  .dots span:nth-child(3) {
+    animation: third-dot 1.5s infinite;
+  }
+
+  @keyframes hop {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+
+    50% {
+      translate: 0 -12px;
+    }
+  }
+
+  @keyframes second-dot {
+    0%,
+    33.32% {
+      opacity: 0;
+    }
+
+    33.33%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes third-dot {
+    0%,
+    66.65% {
+      opacity: 0;
+    }
+
+    66.66%,
+    100% {
+      opacity: 1;
+    }
+  }
+</style>

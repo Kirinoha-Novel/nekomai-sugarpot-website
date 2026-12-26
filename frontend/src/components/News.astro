@@ -1,0 +1,175 @@
+---
+// NEWS section: the blackboard with cat ears, tail, paw and the NEWS sign
+// (figma/assets/sections/news-desktop.svg, as WebP), with the news list written on
+// the board as live text. The list fills the chalk frame's lower part (the
+// Figma list's box, as shares of the picture) and scrolls inside it. The
+// paw over the board's left edge is drawn again on top of the list, so the
+// list's lines pass under it, not over it.
+import news from '../assets/sections/news.webp';
+// the paw alone, in the picture's viewBox: sourced in the file
+import Paw from '../assets/sections/news-paw.svg';
+import { NEWS_ENTRIES } from '../lib/news';
+import { SECTIONS } from '../lib/site';
+import SectionArt from './utils/SectionArt.astro';
+---
+
+<SectionArt {...SECTIONS.news} picture={news}>
+  <ul class="list">
+    {NEWS_ENTRIES.map(({ date, title, url, detail }) => (
+      <li>
+        <details>
+          <summary>
+            <span class="date">{date}</span>
+            <span class="title">{title}</span>
+          </summary>
+          <div class="body">
+            {detail && <p>{detail}</p>}
+            {/* another site's page opens in a new tab; this site's, in place */}
+            <a href={url} {...(URL.canParse(url) && { target: '_blank', rel: 'noopener' })}>
+              詳しく見る
+            </a>
+          </div>
+        </details>
+      </li>
+    ))}
+  </ul>
+  <Paw class="paw" aria-hidden="true" />
+</SectionArt>
+
+<style>
+  .list {
+    /* chalk: yellow for the dates and links, faint white for the lines */
+    --chalk-yellow: #ffff89;
+    --chalk-line: rgb(255 255 255 / 0.5);
+
+    position: absolute;
+    left: 11.1%;
+    top: 42.68%;
+    width: 72.7%;
+    height: 50%;
+    overflow-y: auto;
+    container-type: inline-size;
+    list-style: none;
+    color: #fff;
+    scrollbar-width: thin;
+    scrollbar-color: var(--chalk-line) transparent;
+  }
+
+  /* over the whole picture, as the picture's own paw; clicks and the wheel
+     go through to the list */
+  .paw {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* A chalk line under each entry; the text starts clear of the paw drawn
+     over the board's left edge.
+     The text grows with the board, in steps of the type scale; the date,
+     and the detail and link of an opened entry, are a step smaller than the
+     title (--small-size, on --small-line).
+     The columns: date | title | ▼. YYYY.MM.DD dates are 5.4 times the date's size wide. */
+  li {
+    --small-size: var(--font-size-10);
+    --small-line: calc(5 * var(--line-unit));
+    --date-width: calc(5.5 * var(--small-size));
+    --mark-width: 1em;
+    --column-gap: 1em;
+
+    padding: 0.5em 0.5em 0.5em 6%;
+    border-bottom: 2px solid var(--chalk-line);
+    font-size: var(--font-size-9);
+    line-height: calc(5 * var(--line-unit));
+  }
+
+  @container (width >= 420px) {
+    li {
+      --small-size: var(--font-size-8);
+      --small-line: var(--line-height-body);
+
+      font-size: var(--font-size-6);
+      line-height: var(--line-height-body);
+    }
+  }
+
+  @container (width >= 600px) {
+    li {
+      --small-size: var(--font-size-6);
+      --small-line: calc(8 * var(--line-unit));
+
+      font-size: var(--font-size-4);
+      line-height: calc(11 * var(--line-unit));
+    }
+  }
+
+  /* the title keeps to one line, cut short with … */
+  summary {
+    display: grid;
+    grid-template-columns: var(--date-width) 1fr var(--mark-width);
+    align-items: center;
+    column-gap: var(--column-gap);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '▼';
+    font-size: 0.6em;
+    justify-self: end;
+    transition: rotate 0.2s ease;
+  }
+
+  .date {
+    color: var(--chalk-yellow);
+    font-size: var(--small-size);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* opened: the whole title, then the detail and the link */
+  details[open] .title {
+    white-space: normal;
+  }
+
+  details[open] summary::after {
+    rotate: 180deg;
+  }
+
+  /* in the title's column */
+  .body {
+    display: grid;
+    justify-items: start;
+    gap: 0.25em;
+    margin-inline: calc(var(--date-width) + var(--column-gap)) calc(var(--mark-width) + var(--column-gap));
+    padding-top: var(--space-2);
+  }
+
+  /* Sized here, not on .body: the margins above are in the title's em */
+  .body > * {
+    font-size: var(--small-size);
+    line-height: var(--small-line);
+  }
+
+  a {
+    color: var(--chalk-yellow);
+  }
+
+  summary:focus-visible,
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+</style>

@@ -1,11 +1,7 @@
 ---
 // dist/404.html: served by Workers static assets for unknown paths
 // (assets.not_found_handling = "404-page" in backend/wrangler.jsonc).
-import Layout from '../layouts/Layout.astro'
+import ErrorLayout from '../layouts/ErrorLayout.astro';
 ---
 
-<Layout title="404. Not Found" noindex>
-	<p><b>404.</b> Not Found.</p>
-	<p>このページは見つからなかったにゃ。</p>
-	<p><a href="/">トップへ戻る</a></p>
-</Layout>
+<ErrorLayout status={404} reason="Page Not Found" message="お探しのページは見つかりませんでした。" />

@@ -1,0 +1,142 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "oxc", "unicorn", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "**/dist/",
+    "**/.astro/",
+    "**/.wrangler/",
+    "frontend/public/",
+    "backend/worker-configuration.d.ts",
+    "figma/",
+    "bun.lock"
+  ],
+  "overrides": [
+    {
+      "files": ["**/*.tsx"],
+      "rules": {
+        "react/react-in-jsx-scope": "off"
+      }
+    },
+    {
+      "files": ["frontend/**"],
+      "rules": {
+        "eslint/no-restricted-globals": [
+          "error",
+          {
+            "name": "addEventListener",
+            "message": "Write window.addEventListener."
+          },
+          {
+            "name": "removeEventListener",
+            "message": "Write window.removeEventListener."
+          },
+          {
+            "name": "dispatchEvent",
+            "message": "Write window.dispatchEvent."
+          },
+          {
+            "name": "requestAnimationFrame",
+            "message": "Write window.requestAnimationFrame."
+          },
+          {
+            "name": "cancelAnimationFrame",
+            "message": "Write window.cancelAnimationFrame."
+          },
+          {
+            "name": "setTimeout",
+            "message": "Write window.setTimeout."
+          },
+          {
+            "name": "clearTimeout",
+            "message": "Write window.clearTimeout."
+          },
+          {
+            "name": "setInterval",
+            "message": "Write window.setInterval."
+          },
+          {
+            "name": "clearInterval",
+            "message": "Write window.clearInterval."
+          },
+          {
+            "name": "getComputedStyle",
+            "message": "Write window.getComputedStyle."
+          },
+          {
+            "name": "matchMedia",
+            "message": "Write window.matchMedia."
+          },
+          {
+            "name": "scrollTo",
+            "message": "Write window.scrollTo."
+          },
+          {
+            "name": "scrollBy",
+            "message": "Write window.scrollBy."
+          },
+          {
+            "name": "scrollX",
+            "message": "Write window.scrollX."
+          },
+          {
+            "name": "scrollY",
+            "message": "Write window.scrollY."
+          },
+          {
+            "name": "innerWidth",
+            "message": "Write window.innerWidth."
+          },
+          {
+            "name": "innerHeight",
+            "message": "Write window.innerHeight."
+          },
+          {
+            "name": "devicePixelRatio",
+            "message": "Write window.devicePixelRatio."
+          },
+          {
+            "name": "location",
+            "message": "Write window.location."
+          },
+          {
+            "name": "history",
+            "message": "Write window.history."
+          },
+          {
+            "name": "sessionStorage",
+            "message": "Write window.sessionStorage."
+          },
+          {
+            "name": "localStorage",
+            "message": "Write window.localStorage."
+          },
+          {
+            "name": "performance",
+            "message": "Write window.performance."
+          }
+        ]
+      }
+    }
+  ],
+  "rules": {
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": ["**/*.css"]
+      }
+    ],
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/explicit-module-boundary-types": "error",
+    "unicorn/prefer-string-replace-all": "error",
+    "eslint/no-promise-executor-return": "error"
+  }
+}

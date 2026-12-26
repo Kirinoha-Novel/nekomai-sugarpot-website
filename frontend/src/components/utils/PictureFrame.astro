@@ -1,0 +1,131 @@
+---
+// The brown picture frame of the first view: the brown edge, the gold line
+// inside the window, and an ornament in each corner. It fills its parent and
+// takes its sizes from the parent's custom properties (see FirstView.astro).
+// The window is see-through: what is behind the frame shows in it.
+import corner from '../../assets/first-view/corner.svg';
+import Img from './Img.astro';
+
+const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
+---
+
+<div class="frame" aria-hidden="true">
+  <div class="line tall"></div>
+  <div class="line wide"></div>
+  <div class="edge"></div>
+  {CORNERS.map((place) => (
+    <div class:list={['corner', place]}>
+      <Img src={corner} alt="" />
+    </div>
+  ))}
+</div>
+
+<style>
+  .frame {
+    position: absolute;
+    inset: 0;
+  }
+
+  .frame > * {
+    position: absolute;
+  }
+
+  /* ---------- window ---------- */
+  /* The window is two overlapping rounded boxes, a tall one and a wide one,
+     which leave a step at each corner for the ornament. Only their outline
+     is drawn (the gold line below); the rest of the frame covers what lies
+     outside them. */
+  .tall {
+    --top: var(--edge);
+    --side: calc(var(--edge) + var(--step-x));
+    --bottom: var(--band);
+    --radius: var(--tall-radius);
+  }
+
+  .wide {
+    --top: calc(var(--edge) + var(--step-y));
+    --side: var(--edge);
+    --bottom: calc(var(--band) + var(--step-y));
+    --radius: var(--wide-radius);
+  }
+
+  /* ---------- gold line ---------- */
+  /* The line follows the window's outline. Each box draws its own and drops
+     the part that runs through the other box, so where they meet the line
+     steps round the corner. */
+  .line {
+    inset: calc(var(--top) + var(--line-gap)) calc(var(--side) + var(--line-gap)) calc(var(--bottom) + var(--line-gap));
+    border: var(--line-width) solid var(--gold);
+    border-radius: calc(var(--radius) - var(--line-gap));
+  }
+
+  .line.tall {
+    --keep: calc(var(--step-y) + var(--line-width));
+    mask: linear-gradient(#000 var(--keep), transparent 0 calc(100% - var(--keep)), #000 0);
+  }
+
+  .line.wide {
+    --keep: calc(var(--step-x) + var(--line-width));
+    mask: linear-gradient(to right, #000 var(--keep), transparent 0 calc(100% - var(--keep)), #000 0);
+  }
+
+  /* ---------- edge ---------- */
+  /* round the window, and the wide band at the bottom */
+  .edge {
+    inset: 0;
+    border: var(--edge) solid var(--brown);
+    border-bottom-width: var(--band);
+  }
+
+  /* ---------- corners ---------- */
+  /* The brown step at a corner of the window, with the ornament on it.
+     The step is a block plus two curved pieces that follow the rounded
+     corners of the boxes next to it. Built for the top left corner and
+     mirrored into the others. */
+  .corner {
+    /* brown above the step: the edge at the top, none at the bottom, where
+       the band already is */
+    --above: var(--edge);
+    --curve: radial-gradient(circle at 100% 100%, transparent 70.7%, var(--brown) 0);
+
+    width: calc(var(--edge) + var(--step-x) + var(--tall-radius));
+    height: calc(var(--above) + var(--step-y) + var(--wide-radius));
+    background:
+      var(--curve) calc(var(--edge) + var(--step-x)) var(--above) / var(--tall-radius) var(--tall-radius),
+      var(--curve) var(--edge) calc(var(--above) + var(--step-y)) / var(--wide-radius) var(--wide-radius),
+      linear-gradient(var(--brown) 0 0) 0 0 / calc(var(--edge) + var(--step-x)) calc(var(--above) + var(--step-y));
+    background-repeat: no-repeat;
+  }
+
+  .corner img {
+    position: absolute;
+    top: var(--above);
+    left: var(--edge);
+    width: var(--ornament);
+  }
+
+  .top-left {
+    top: 0;
+    left: 0;
+  }
+
+  .top-right {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  .bottom-left {
+    --above: 0px;
+    bottom: var(--band);
+    left: 0;
+    transform: scaleY(-1);
+  }
+
+  .bottom-right {
+    --above: 0px;
+    bottom: var(--band);
+    right: 0;
+    transform: scale(-1);
+  }
+</style>

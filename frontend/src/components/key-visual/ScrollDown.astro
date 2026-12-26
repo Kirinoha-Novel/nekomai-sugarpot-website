@@ -1,0 +1,54 @@
+---
+// SCROLL DOWN over three chevrons, under the key visual's first circle.
+// Ink edged in white, as the emblem is (Emblem.astro): the letters by a
+// fifth of their size, as its are, the chevrons by the parent's
+// --edge-width (KeyVisual.astro). The parent places it.
+//
+// As large as a NEWS entry's title (News.astro), which steps up with the
+// list's width at 420px and 600px. The list is 72.7% of the NEWS picture,
+// which is 90% of the page up to 900px, so those are pages of 642px and
+// 917px: <main> is a container named page (index.astro).
+import EdgedLines from '../utils/EdgedLines.astro';
+---
+
+<div class="scroll-down" aria-hidden="true">
+  SCROLL DOWN
+  <svg viewBox="0 0 24 36">
+    <EdgedLines id="scroll-down-chevrons" inkWidth={3}>
+      <polyline points="4,4 12,10 20,4" />
+      <polyline points="4,16 12,22 20,16" />
+      <polyline points="4,28 12,34 20,28" />
+    </EdgedLines>
+  </svg>
+</div>
+
+<style>
+  .scroll-down {
+    color: var(--ink);
+    font-size: var(--font-size-9);
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    -webkit-text-stroke: 0.2em #fff;
+    paint-order: stroke fill;
+    white-space: nowrap;
+  }
+
+  @container page (width >= 642px) {
+    .scroll-down {
+      font-size: var(--font-size-6);
+    }
+  }
+
+  @container page (width >= 917px) {
+    .scroll-down {
+      font-size: var(--font-size-4);
+    }
+  }
+
+  svg {
+    width: 1.5em;
+    margin: var(--space-1) auto 0;
+    overflow: visible;
+  }
+</style>

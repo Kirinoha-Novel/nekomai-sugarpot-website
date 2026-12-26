@@ -1,0 +1,25 @@
+---
+// A main-page section whose heading is read out only, as what shows of it
+// is part of a picture: the <section>, labelled by a visually hidden <h2>,
+// then whatever goes in the slot. Any other attribute goes through to the
+// <section>, including the caller's scope attribute, so the caller's scoped
+// styles reach it.
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'section'> & {
+  /** the section's anchor, unique on the page */
+  id: string;
+  /** read out as the section's heading */
+  heading: string;
+};
+
+const { id, heading, ...attributes } = Astro.props;
+const headingId = `${id}-heading`;
+---
+
+<section id={id} aria-labelledby={headingId} {...attributes}>
+  <h2 id={headingId} class="visually-hidden">
+    {heading}
+  </h2>
+  <slot />
+</section>

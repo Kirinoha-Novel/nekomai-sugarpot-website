@@ -1,0 +1,12 @@
+---
+// The chibi maid (94px wide): the cursor's companion (Cursor.astro) and the
+// loading screen's (Loader.astro). Decorative. Attributes go through to the
+// <img>, including the caller's scope attribute, so its styles reach it.
+import { Image } from 'astro:assets';
+import type { HTMLAttributes } from 'astro/types';
+import maid from '../../assets/cursor/maid.png';
+
+type Props = Omit<HTMLAttributes<'img'>, 'src' | 'alt' | 'width' | 'height'>;
+---
+
+<Image src={maid} width={94} densities={[1, 2, 3]} alt="" loading="eager" draggable="false" {...Astro.props} />

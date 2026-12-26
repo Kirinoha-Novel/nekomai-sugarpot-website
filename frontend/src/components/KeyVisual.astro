@@ -1,0 +1,220 @@
+---
+// The key visual, right under the first view: the B2 poster as wide as the
+// screen, so on a computer it is taller than the screen, as teaser sites
+// show theirs; but no wider than 1440px, with the wallpaper either side on
+// wider screens. 1440px is this site's Figma desktop frame and a common
+// laptop's width. (Of the teaser sites surveyed with a portrait key visual,
+// those that stop it do so between about 1000px and 1920px; those that never
+// stop it show barely its top 40% at a time on a 2560px screen.)
+//
+// It opens out of a circle (CSS scroll-driven animation, no script). The
+// stage is at least the screen's size (100lvh: on phones, the screen with the
+// browser's bars hidden, as scrolling down hides them), the poster at its
+// top, and the
+// circle is centred on the middle of what shows of the poster once the
+// poster's top is at the screen's top: the screen's centre, or the
+// poster's own if it is shorter than the screen (phones; the poster is the
+// screen's width times its height over width high):
+//   1. the stage comes up from below the first view with the circle of
+//      the poster on it, as it is;
+//   2. once the poster's top reaches the screen's top, the stage stops
+//      there (position: sticky), and the scroll widens the circle instead,
+//      until it reaches the corners of what shows of the poster;
+//      (Under a poster shorter than the screen, NEWS then comes up over the
+//      stage, still held, to its place under the poster.)
+//   3. then the page scrolls on: the rest of a tall poster scrolls by,
+//      uncovered.
+//
+// The stage carries the page's wallpaper itself, so that what shows round
+// the circle stays still with it. Held, it falls behind the page's own
+// wallpaper by the distance it is held over, so that distance is rounded up
+// to whole tiles of the wallpaper, and the two still meet seamlessly.
+//
+// Round the first circle, on the stage, so the poster covers them as the
+// circle widens: "Key Visual" along its upper right, as a saucer's rim is
+// printed (key-visual/Emblem.astro), and SCROLL DOWN under it
+// (key-visual/ScrollDown.astro).
+//
+// Without scroll-driven animations, or with reduced motion, the poster is
+// simply shown, without those marks.
+import { Image } from 'astro:assets';
+// a mock made from the site's own pictures, at B2's 515:728; replace it
+// with the real poster when it is ready (TODO.md)
+import poster from '../assets/key-visual/poster.webp';
+import { KEY_VISUAL } from '../lib/site';
+import Emblem from './key-visual/Emblem.astro';
+import ScrollDown from './key-visual/ScrollDown.astro';
+import Section from './utils/Section.astro';
+
+// the widest the poster is drawn, in pixels
+const POSTER_MAX_WIDTH = 1440;
+
+const measures = {
+  // height over width of the poster
+  '--poster-ratio': poster.height / poster.width,
+  '--poster-max-width': POSTER_MAX_WIDTH,
+};
+---
+
+<Section id={KEY_VISUAL.id} heading={KEY_VISUAL.heading} style={measures}>
+  <div class="stage wallpaper">
+    <div class="marks">
+      <div class="emblem-spot">
+        <Emblem />
+      </div>
+      <div class="scroll-down-spot">
+        <ScrollDown />
+      </div>
+    </div>
+    <div class="poster">
+      <Image
+        src={poster}
+        alt={KEY_VISUAL.alt}
+        widths={[720, 1080, 1440, 2160]}
+        sizes={`min(100vw, ${POSTER_MAX_WIDTH}px)`}
+        loading="lazy"
+      />
+    </div>
+  </div>
+</Section>
+
+<style>
+  /* 100cqw is the page's width: <main> is a container named page
+     (index.astro) */
+  section {
+    --poster-width: min(100cqw, var(--poster-max-width) * 1px);
+    --poster-height: calc(var(--poster-width) * var(--poster-ratio));
+  }
+
+  /* the poster at the top in the middle */
+  .stage {
+    display: grid;
+    place-items: start center;
+  }
+
+  .poster {
+    /* over the marks */
+    position: relative;
+    width: var(--poster-width);
+  }
+
+  img {
+    width: 100%;
+  }
+
+  /* over the whole stage, under the poster; only with the circle */
+  .marks {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      section {
+        /* The circle's centre, down from the poster's top (and the
+           stage's): the middle of what shows of the poster while held,
+           half a screen down, or half the poster if it is shorter. */
+        --circle-y: min(50lvh, var(--poster-height) / 2);
+        --circle-centre: 50% var(--circle-y);
+        /* The circle at first, and once it reaches the corners of what
+           shows of the poster while held. */
+        --circle-start: 20vmin;
+        --circle-end: hypot(var(--poster-width) / 2, var(--circle-y));
+        /* what the stage has under a poster shorter than the screen */
+        --spare: max(0px, 100lvh - var(--poster-height));
+        /* How far the page scrolls while the stage is held: a screenful for
+           the circle, then --spare for NEWS to come up over the stage,
+           rounded up to whole tiles of the wallpaper (global.css). */
+        --hold: round(
+          up,
+          100lvh + var(--spare),
+          min(var(--wallpaper-share) * 100cqw, var(--wallpaper-max-width)) * var(--wallpaper-ratio)
+        );
+        /* the part of it the circle widens over: nothing else moves */
+        --reveal: calc(var(--hold) - var(--spare));
+
+        view-timeline: --key-visual block;
+        /* Once let go, what follows comes as close to the poster as it
+           does on a screen the poster is taller than: over the stage's
+           spare height (index.astro draws it over the stage). */
+        margin-bottom: calc(-1 * var(--spare));
+      }
+
+      /* the extra scroll the stage is held over */
+      section::after {
+        content: '';
+        display: block;
+        height: var(--hold);
+      }
+
+      /* At least a screenful, so that its own wallpaper is all that shows
+         round the poster while it is held: 100lvh, as 100svh falls short of
+         the screen's foot once a phone's browser hides its bars. */
+      .stage {
+        position: sticky;
+        top: 0;
+        min-height: 100lvh;
+      }
+
+      .poster {
+        /* Longhands: the build's CSS minifier (Lightning CSS, Vite's
+           default) folds a shorthand and a timeline into one animation
+           shorthand, which takes no timeline, and the browser drops it
+           whole. */
+        animation-name: open-circle;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --key-visual;
+        /* from the poster's top reaching the screen's top to the circle's reaching the corners */
+        animation-range: contain 0% contain var(--reveal);
+      }
+
+      /* Round the first circle, centred on it. The marks are edged in white
+         by this much, in their own drawings' units; they are only drawn
+         here, where it is set. */
+      .marks {
+        --edge-width: 3px;
+
+        display: block;
+      }
+
+      .marks > * {
+        position: absolute;
+        left: 50%;
+      }
+
+      /* the circle's box (Emblem.astro draws round it) */
+      .emblem-spot {
+        top: var(--circle-y);
+        width: calc(2 * var(--circle-start));
+        translate: -50% -50%;
+      }
+
+      /* as wide as its words, even where wider than the half of the stage
+         right of the middle, so it is centred all the same */
+      .scroll-down-spot {
+        top: calc(var(--circle-y) + var(--circle-start) + var(--space-2));
+        width: max-content;
+        translate: -50% 0;
+      }
+    }
+  }
+
+  /* Once the circle reaches the corners of what shows, it jumps, out of
+     sight, to cover the whole poster (150% of its diagonal over √2 is more
+     than any corner's distance), for what scrolls in below. */
+  @keyframes open-circle {
+    from {
+      clip-path: circle(var(--circle-start) at var(--circle-centre));
+    }
+
+    99.9% {
+      clip-path: circle(var(--circle-end) at var(--circle-centre));
+    }
+
+    to {
+      clip-path: circle(150% at var(--circle-centre));
+    }
+  }
+</style>

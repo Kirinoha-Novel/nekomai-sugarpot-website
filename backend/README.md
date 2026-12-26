@@ -1,21 +1,12 @@
-```txt
-npm install
-npm run dev
-```
+# backend
 
-```txt
-npm run deploy
-```
+`../frontend/dist` を静的アセットとして配信する Cloudflare Worker（Hono）。`/teapot`・`/404`・`/500` だけがこの Worker を通り、それぞれのページを正しいステータス（418 / 404 / 500）で返します。
 
-[For generating/synchronizing types based on your Worker configuration run](https://developers.cloudflare.com/workers/wrangler/commands/#types):
+| コマンド             | 内容                                                         |
+| :------------------- | :----------------------------------------------------------- |
+| `bun run dev`        | ローカルで起動（先に frontend をビルドしておく）             |
+| `bun run deploy`     | 本番へデプロイ（ルートの `bun run deploy` はビルドしてから） |
+| `bun run preview`    | ブランチごとのプレビューへデプロイ                           |
+| `bun run cf-typegen` | `wrangler.jsonc` から `worker-configuration.d.ts` を作り直す |
 
-```txt
-npm run cf-typegen
-```
-
-Pass the `CloudflareBindings` as generics when instantiating `Hono`:
-
-```ts
-// src/index.ts
-const app = new Hono<{ Bindings: CloudflareBindings }>()
-```
+lint とフォーマットはリポジトリのルートの `bun run lint` / `bun run fmt` で frontend と一緒にかかります。

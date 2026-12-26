@@ -1,0 +1,31 @@
+---
+// The MOVIE screen's play mark: a cup of coffee seen from above, on its
+// saucer (utils/Cup.astro), with the play triangle as its latte art and
+// PLAY MOVIE along the bottom of the saucer.
+//
+// The coffee is the dark screen's colour (Movie.astro), so the cup's lines
+// look cut out of the screen. It fills whatever box it is given (Movie.astro
+// sizes it).
+import Play from '@lucide/astro/icons/play';
+import { RIM_RADIUS } from '../../lib/cup';
+import Cup from '../utils/Cup.astro';
+
+// Lucide's "play" in the cup, its box about a half of the cup across (the
+// triangle itself is about three quarters of its box).
+const PLAY_SIZE = RIM_RADIUS * 1.1;
+---
+
+<div class="mark">
+  <Cup id="movie" label="PLAY MOVIE">
+    <Play x={-PLAY_SIZE / 2} y={-PLAY_SIZE / 2} width={PLAY_SIZE} height={PLAY_SIZE} fill="currentColor" />
+  </Cup>
+</div>
+
+<style>
+  .mark {
+    --drink-color: #391617;
+
+    width: 100%;
+    height: 100%;
+  }
+</style>

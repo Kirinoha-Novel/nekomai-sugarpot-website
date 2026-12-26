@@ -1,0 +1,59 @@
+---
+// "Key Visual" printed round the key visual's first circle, as a saucer's
+// rim is, under a fan of three rays, \|/. Ink edged in white by the
+// parent's --edge-width (KeyVisual.astro).
+//
+// Its box is the circle's: the parent sizes and places it on the circle,
+// and it draws round it, outside the box (overflow: visible). The words go
+// along a circle a little wider, over RIM_SPAN degrees centred on 12
+// o'clock, with the rays over them; all of it turned 45° to the upper right.
+import EdgedLines from '../utils/EdgedLines.astro';
+
+// in the viewBox's units, which the rays and the stylesheet are drawn in
+const CIRCLE_RADIUS = 60;
+const RIM_RADIUS = 68;
+const RIM_SPAN = 120;
+
+// the rim's ends, either side of 12 o'clock
+const half = ((RIM_SPAN / 2) * Math.PI) / 180;
+const endX = RIM_RADIUS * Math.sin(half);
+const endY = -RIM_RADIUS * Math.cos(half);
+const rim = `M ${-endX} ${endY} A ${RIM_RADIUS} ${RIM_RADIUS} 0 0 1 ${endX} ${endY}`;
+const viewBox = [-CIRCLE_RADIUS, -CIRCLE_RADIUS, 2 * CIRCLE_RADIUS, 2 * CIRCLE_RADIUS].join(' ');
+---
+
+<svg viewBox={viewBox} aria-hidden="true">
+  <g transform="rotate(45)">
+    <path id="key-visual-rim" d={rim} fill="none" />
+    <text>
+      <textPath href="#key-visual-rim" startOffset="50%" text-anchor="middle">
+        Key Visual
+      </textPath>
+    </text>
+    <EdgedLines id="key-visual-rays" inkWidth={2}>
+      <line x1="-5" y1="-86" x2="-9" y2="-92" />
+      <line x1="0" y1="-87" x2="0" y2="-95" />
+      <line x1="5" y1="-86" x2="9" y2="-92" />
+    </EdgedLines>
+  </g>
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    overflow: visible;
+    color: var(--ink);
+  }
+
+  /* in the viewBox's units */
+  text {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    fill: currentColor;
+    stroke: #fff;
+    stroke-width: var(--edge-width);
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+</style>

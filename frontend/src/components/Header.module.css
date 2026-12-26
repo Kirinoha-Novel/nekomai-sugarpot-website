@@ -1,0 +1,157 @@
+/* Menu (components/Header.tsx); its button is CatButton.module.css.
+   Figma: "Menu · Fixed" 326:1437, "MenuReveal" 356:117, variants 346:3468.
+   The drawing numbers are the design's px, in its 170 by 185 button
+   (the variant) and its 147px NEWS. */
+
+.header {
+  position: relative;
+  z-index: var(--layer-menu);
+}
+
+/* The scrollbar's room is kept while something over the page hides it (the
+   open menu below, the loading screen, the MOVIE popup), so the page does not
+   change width. Only pages with the menu: the error pages need no room. */
+:global(html) {
+  scrollbar-gutter: stable;
+}
+
+/* no scrolling the page behind the open menu */
+:global(html):has(.header[data-state='open']) {
+  overflow: hidden;
+}
+
+/* ---------- menu ---------- */
+
+/* Over the whole screen, the links and "coming soon..." in one column in
+   the middle. It spreads from the button as a circle, and shrinks back the
+   same way (global.css's --menu-reveal-*). */
+.menu {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  overflow: hidden auto;
+  background: var(--orange);
+  clip-path: var(--menu-reveal-shut);
+  visibility: hidden;
+  /* visibility stays visible until the circle has shrunk */
+  transition:
+    clip-path var(--menu-reveal-time) ease,
+    visibility var(--menu-reveal-time);
+}
+
+.header[data-state='open'] .menu {
+  clip-path: var(--menu-reveal-open);
+  visibility: visible;
+}
+
+/* a link was chosen: shut at once */
+.header[data-state='left'] .menu {
+  transition: none;
+}
+
+/* NEWS, MOVIE and "coming soon...": white, the heaviest weight, one line */
+.link,
+.soon {
+  color: var(--on-orange);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+/* Text on global.css's scale: NEWS and MOVIE at --font-size-2 (64px, the
+   design's 147px scaled by 64/147), "coming soon..." at --font-size-4 (32px,
+   the design's 78px); line heights on the 4px grid and the gaps between
+   lines from the spacing scale. Lengths that belong to a glyph (the
+   underline, the cat, the optical nudge) stay in em, in the design's
+   proportions (design px over the font size there). */
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* MOVIE is 87.66 under NEWS (38px): 40px */
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: block;
+  font-size: var(--font-size-2);
+  /* the design's 110.34 / 147 (48px) */
+  line-height: calc(12 * var(--line-unit));
+  text-decoration: none;
+}
+
+/* the underline and the cat show focus instead */
+.link:focus-visible {
+  outline: none;
+}
+
+/* On hover (and keyboard focus) an underline is drawn from the left, and
+   rubbed out towards the right when the pointer leaves. */
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.24em;
+  height: 0.07em;
+  border-radius: 999px;
+  background: var(--on-orange);
+  scale: 0 1;
+  transform-origin: right;
+  transition: scale 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.link:is(:hover, :focus-visible)::after {
+  scale: 1;
+  transform-origin: left;
+}
+
+/* The cat at the left, shown at once: figma/assets/menu/cat.svg's outline,
+   59.31 by 63.11, 31.85 left of the text. */
+.cat {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 31.85em / 147);
+  width: calc(59.31em / 147);
+  aspect-ratio: 59.31 / 63.11;
+  background: var(--on-orange);
+  translate: 0 -50%;
+  visibility: hidden;
+  clip-path: shape(
+    from 99.96% 48.35%,
+    line to 100% 58.08%,
+    curve to 53.76% 100% with 97.38% 80.71% / 78.02% 98.24%,
+    line to 46.26% 100%,
+    curve to 0% 56.35% with 21.35% 98.13% / 1.69% 79.66%,
+    line to 0% 49.97%,
+    curve to 6.94% 29.4% with 0.66% 42.66% / 2.85% 35.74%,
+    line to 3.59% 4.2%,
+    curve to 4.93% 1.05% with 3.41% 2.89% / 4.1% 1.77%,
+    curve to 8.93% 0.21% with 5.84% 0.26% / 7.55% -0.33%,
+    line to 32.48% 9.41%,
+    curve to 67.61% 9.41% with 43.82% 5.52% / 56.2% 5.47%,
+    line to 91.13% 0.23%,
+    curve to 95.16% 1% with 92.52% -0.32% / 94.23% 0.25%,
+    curve to 96.51% 4.5% with 96.18% 1.85% / 96.71% 3.04%,
+    line to 93.2% 29.4%,
+    curve to 99.96% 48.35% with 96.94% 35.28% / 99.13% 41.5%,
+    close
+  );
+}
+
+.link:is(:hover, :focus-visible) .cat {
+  visibility: visible;
+}
+
+/* "comming soon..." in the design. 94.21 under MOVIE (39px): 40px; 16 left
+   of it, in its own em. */
+.soon {
+  margin-top: var(--space-4);
+  margin-left: calc(-16em / 78);
+  font-size: var(--font-size-4);
+  /* the design's 73.15 / 78 (30px) */
+  line-height: calc(8 * var(--line-unit));
+}
