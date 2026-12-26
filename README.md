@@ -43,6 +43,8 @@ cd nekomai-sugarpot-website
 bun install --frozen-lockfile
 ```
 
+huskyのpre-commitフックも、このコマンドで設定されます。コミット時に、lint-stagedがステージしたファイルをoxlintで確認し、oxfmtで整形します。
+
 以降のコマンドも、すべてレポジトリのルートで実行します。
 
 ## 開発サーバーの起動
