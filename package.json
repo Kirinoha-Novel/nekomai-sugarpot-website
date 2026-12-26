@@ -17,11 +17,10 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "test:smoke": "bun scripts/smoke-test.ts",
-    "prepare": "husky"
+    "prepare": "lefthook install"
   },
   "devDependencies": {
-    "husky": "9.1.7",
-    "lint-staged": "17.7.1",
+    "lefthook": "2.3.3",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0"
   }

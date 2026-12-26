@@ -18,6 +18,7 @@
             bun
             nodejs
             agent-browser
+            gitleaks
           ];
         };
       }
