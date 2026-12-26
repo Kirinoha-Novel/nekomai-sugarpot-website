@@ -1,5 +1,16 @@
 # 『猫妹＊しゅが〜ぽっと』のティザーサイト
 
+[![test](https://github.com/Kirinoha-Novel/nekomai-sugarpot-website/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/Kirinoha-Novel/nekomai-sugarpot-website/actions/workflows/test.yaml)
+
+[![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Hono](https://img.shields.io/badge/Hono-E36002?logo=hono&logoColor=white)](https://hono.dev/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?logo=cloudflareworkers&logoColor=white)](https://workers.cloudflare.com/)
+[![Bun](https://img.shields.io/badge/Bun-000000?logo=bun&logoColor=white)](https://bun.sh/)
+[![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org/)
+[![Oxlint](https://img.shields.io/badge/Oxlint-32A9C3?logo=oxc&logoColor=white)](https://oxc.rs/docs/guide/usage/linter.html)
+[![Oxfmt](https://img.shields.io/badge/Oxfmt-32A9C3?logo=oxc&logoColor=white)](https://oxc.rs/docs/guide/usage/formatter.html)
+
 このレポジトリは、『猫妹＊しゅが〜ぽっと』ティザーサイトとして機能します。
 
 公開URL: https://nekomai.kirinohanovel.com
