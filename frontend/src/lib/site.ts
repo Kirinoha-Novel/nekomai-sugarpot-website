@@ -80,6 +80,6 @@ export const KEY_VISUAL = {
  * opens it.
  */
 export const MOVIE = {
-  youtubeId: 'z08k__1jYL4',
+  youtubeId: 'vGhQhvW3vuM',
   title: `${SITE_NAME} 紹介動画`,
 } as const;
